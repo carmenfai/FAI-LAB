@@ -7,3 +7,6 @@ if (typeof window !== "undefined") { const m = matchMedia("(prefers-reduced-moti
 export const isStill = () => still;
 export const toggleMotion = () => { still = !still; subs.forEach((f) => f()); };
 export const useStill = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => still, () => false);
+
+/** Phones and tablets get smaller drawing buffers. */
+export const small = typeof window !== "undefined" && matchMedia("(max-width: 900px), (pointer: coarse)").matches;

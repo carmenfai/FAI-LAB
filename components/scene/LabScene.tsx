@@ -1,6 +1,7 @@
 "use client";
 import { Canvas } from "@react-three/fiber";
 import { Calm } from "./Calm";
+import { small } from "@/lib/motion";
 import { Suspense } from "react";
 import { Letters, Spine } from "./Spine";
 import { Studio } from "./Studio";
@@ -9,7 +10,7 @@ export default function LabScene({ active, onReady }: { active: boolean; onReady
   return (
     <Canvas
       aria-hidden
-      dpr={[1, 1.75]}
+      dpr={small ? [1, 1.3] : [1, 1.75]}
       frameloop={active ? "always" : "never"}
       camera={{ fov: 28, position: [0, 0, 15], near: 0.1, far: 80 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}

@@ -26,45 +26,6 @@ export const light = {
 };
 const measured = /* glsl */ `float side(){ return uScan < 0. ? 0. : step(gl_FragCoord.x / uRes.x, uScan); }`;
 
-export const bodyMaterial = () => new THREE.ShaderMaterial({
-  uniforms: light,
-  vertexShader: /* glsl */ `
-    #include <common>
-    #include <skinning_pars_vertex>
-    varying vec3 vN; varying vec3 vP; varying vec3 vRest;
-    void main(){
-      vRest = position;
-      #include <skinbase_vertex>
-      #include <beginnormal_vertex>
-      #include <skinnormal_vertex>
-      #include <begin_vertex>
-      #include <skinning_vertex>
-      vec4 w = modelMatrix * vec4(transformed, 1.); vP = w.xyz; vN = normalize(mat3(modelMatrix) * objectNormal);
-      gl_Position = projectionMatrix * viewMatrix * w;
-    }`,
-  fragmentShader: /* glsl */ `
-    uniform float uScan, uTime, uGlow; uniform vec2 uRes, uPointer; uniform vec3 uBack; varying vec3 vN; varying vec3 vP; varying vec3 vRest;
-    ${measured}
-    float contour(float h, float gap, float px){ float d = abs(fract(h / gap - .5) - .5) * gap; return 1. - smoothstep(px * .3, px * .95, d / max(fwidth(h), 1e-5)); }
-    void main(){
-      vec3 N = normalize(vN), V = normalize(cameraPosition - vP); if (!gl_FrontFacing) N = -N;
-      float f = pow(1. - clamp(dot(N, V), 0., 1.), 3.);
-      // Backlit: black, with light spilling round the edges and the faintest form where your light falls
-      vec3 key = normalize(vec3(uPointer.x * 1.6, .55 + uPointer.y * .8, .8) - uBack * .2);
-      vec3 H = normalize(key + V);
-      vec3 col = vec3(.0035, .0045, .005);
-      col += vec3(.62, .78, .84) * f * smoothstep(-.35, .9, dot(N, uBack)) * .42 * uGlow;
-      col += vec3(.05, .066, .072) * pow(max(dot(N, key), 0.), 2.) * .09 + vec3(.5, .62, .68) * pow(max(dot(N, H), 0.), 60.) * .012;
-      // Measured: the same body, drawn by its own contours
-      float px = max(1., uRes.y / 1000.);
-      float major = contour(vRest.y, 1.6, px * 1.5), minor = contour(vRest.y, .32, px);
-      float beam = exp(-pow((vRest.y - (1. - fract(uTime * .11)) * 22. + 1.) * .9, 2.));
-      vec3 m = vec3(.006, .018, .024) + vec3(.16, .34, .42) * f * .8 + vec3(.55, .82, .92) * (minor * (.30 + f * .5) + major * .7) + vec3(.8, .97, 1.) * beam * (.12 + minor * .7);
-      gl_FragColor = vec4(mix(col, m, side()), 1.);
-      #include <colorspace_fragment>
-    }`,
-});
-
 const NODES = 15, FINE = 27;
 const strandGeometry = (() => { let g: THREE.BufferGeometry | null = null; return () => { if (g) return g; g = new THREE.BufferGeometry(); const p: number[] = [], ix: number[] = []; for (let i = 0; i < FINE; i++) { p.push(-1, i / (FINE - 1), 0, 1, i / (FINE - 1), 0); if (i) { const a = i * 2; ix.push(a - 2, a - 1, a, a - 1, a + 1, a); } } g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); return g; }; })();
 
@@ -131,7 +92,7 @@ class Hair {
   reset() {
     this.head(); const v = new THREE.Vector3(), H = this.m;
     for (let i = 0; i < this.n * NODES; i++) { v.fromArray(this.rest, i * 3).applyMatrix4(H); v.toArray(this.p, i * 3); v.toArray(this.o, i * 3); }
-    for (let k = 0; k < 90; k++) this.step(1 / 60, k < 60 ? 0.86 : 0.95); this.fill(); this.left = 0;
+    for (let k = 0; k < 48; k++) this.step(1 / 60, k < 30 ? 0.84 : 0.95); this.fill(); this.left = 0;
   }
   update(dt: number, wind = 0) { this.wind = wind; this.head(); this.left = Math.min(this.left + dt, 4 / 60); while (this.left >= 1 / 60) { this.step(1 / 60, 0.972); this.left -= 1 / 60; } this.fill(); }
   private step(h: number, keep: number) {
@@ -170,11 +131,11 @@ const A = new THREE.Quaternion(), B = new THREE.Quaternion(), E = new THREE.Quat
 /** One performer: a skeleton that blends between poses, a body, and hair that answers to both. */
 export class Performer {
   group = new THREE.Group(); bones: THREE.Bone[]; body: THREE.SkinnedMesh; hair: Hair;
-  constructor(private her: Her, mat: THREE.Material, strands: number) {
+  constructor(private her: Her, mat: THREE.Material, strands: number, geometry = her.geometry) {
     const d = her.data;
     this.bones = d.bones.map((n, i) => { const b = new THREE.Bone(), p = d.parent[i], r = d.rest[i]; b.name = n; b.position.set(r[0], r[1], r[2]); if (p >= 0) b.position.sub(new THREE.Vector3(...(d.rest[p] as [number, number, number]))); return b; });
     this.bones.forEach((b, i) => { if (d.parent[i] >= 0) this.bones[d.parent[i]].add(b); });
-    this.body = new THREE.SkinnedMesh(her.geometry, mat); this.body.frustumCulled = false; this.body.add(this.bones[0]); this.body.updateMatrixWorld(true); this.body.bind(new THREE.Skeleton(this.bones));
+    this.body = new THREE.SkinnedMesh(geometry, mat); this.body.frustumCulled = false; this.body.add(this.bones[0]); this.body.updateMatrixWorld(true); this.body.bind(new THREE.Skeleton(this.bones));
     this.group.add(this.body); this.hair = new Hair(d, this.bones, strands);
   }
   /** Blend from pose a to pose b. `breath` moves the ribs a little. */

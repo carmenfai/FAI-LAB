@@ -36,10 +36,12 @@ export function Story() {
   const onReady = useCallback(() => setReady(true), []);
 
   useEffect(() => {
-    setMounted(true);
+    // The spine loads as it approaches, after the opening has had the device to itself, and is released once it is well past
     const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting));
-    io.observe(root.current!);
-    return () => io.disconnect();
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) setMounted(true); }, { rootMargin: "35% 0px" });
+    const far = new IntersectionObserver(([e]) => { if (!e.isIntersecting) setMounted(false); }, { rootMargin: "80% 0px" });
+    for (const o of [io, near, far]) o.observe(root.current!);
+    return () => { for (const o of [io, near, far]) o.disconnect(); };
   }, []);
 
   useIso(() => {

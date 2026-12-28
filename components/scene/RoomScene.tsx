@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, use, useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { Calm } from "./Calm";
+import { small } from "@/lib/motion";
 import { loadHer, still } from "./her";
 
 const R = 6, ARC = Math.PI * 1.36;
@@ -10,10 +11,10 @@ const R = 6, ARC = Math.PI * 1.36;
 function Room({ at, tall }: { at: RefObject<number>; tall: boolean }) {
   const her = use(loadHer()), TALL = tall ? 6.9 : 4.6;
   const relief = useMemo(() => {
-    const c = document.createElement("canvas"); c.width = 4096; c.height = 1100;
-    const t = new THREE.CanvasTexture(c); t.anisotropy = 16; t.colorSpace = THREE.NoColorSpace;
+    const c = document.createElement("canvas"); const z = small ? 0.5 : 1; c.width = 4096 * z; c.height = 1100 * z;
+    const t = new THREE.CanvasTexture(c); t.anisotropy = small ? 4 : 16; t.colorSpace = THREE.NoColorSpace;
     const draw = () => {
-      const g = c.getContext("2d")!; g.filter = "none"; g.fillStyle = "#fff"; g.fillRect(0, 0, 4096, 1100);
+      const g = c.getContext("2d")!; g.setTransform(z, 0, 0, z, 0, 0); g.filter = "none"; g.fillStyle = "#fff"; g.fillRect(0, 0, 4096, 1100);
       if ("fontStretch" in g) (g as CanvasRenderingContext2D & { fontStretch: string }).fontStretch = "expanded";
       g.fillStyle = "#000"; g.textBaseline = "alphabetic"; g.filter = "blur(2.5px)";
       const put = (s: string, x: number, y: number, w: number, px: number) => { g.font = `900 ${px}px Archivo, sans-serif`; const k = w / g.measureText(s).width; g.font = `900 ${px * k}px Archivo, sans-serif`; g.fillText(s, x, y); };
@@ -68,7 +69,7 @@ function Room({ at, tall }: { at: RefObject<number>; tall: boolean }) {
 function Fit({ at }: { at: RefObject<number> }) { const tall = useThree((s) => s.size.width / s.size.height < 0.8); return <Room key={String(tall)} at={at} tall={tall} />; }
 export default function RoomScene({ at, active }: { at: RefObject<number>; active: boolean }) {
   return (
-    <Canvas aria-hidden flat linear dpr={[1, 1.6]} frameloop={active ? "always" : "never"} camera={{ fov: 44, near: 0.1, far: 40 }} gl={{ antialias: true }} eventSource={typeof document === "undefined" ? undefined : document.body} eventPrefix="client" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+    <Canvas aria-hidden flat linear dpr={small ? [1, 1.25] : [1, 1.6]} frameloop={active ? "always" : "never"} camera={{ fov: 44, near: 0.1, far: 40 }} gl={{ antialias: true }} eventSource={typeof document === "undefined" ? undefined : document.body} eventPrefix="client" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
       <Suspense fallback={null}><Calm /><Fit at={at} /></Suspense>
     </Canvas>
   );

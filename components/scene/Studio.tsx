@@ -1,6 +1,7 @@
 "use client";
 import { Environment, Lightformer } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
+import { small } from "@/lib/motion";
 
 /** A cold softbox studio, rendered once into a reflection map. No image download. */
 export function Studio({ turn = 0.35 }: { turn?: number }) {
@@ -12,7 +13,7 @@ export function Studio({ turn = 0.35 }: { turn?: number }) {
     e.x += (-pointer.y * turn * 0.5 - e.x) * k;
   });
   return (
-    <Environment resolution={512} frames={1}>
+    <Environment resolution={small ? 256 : 512} frames={1}>
       <color attach="background" args={["#05090b"]} />
       <mesh scale={60}>
         <sphereGeometry args={[1, 32, 16]} />

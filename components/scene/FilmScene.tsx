@@ -1,137 +1,121 @@
 "use client";
-import { MeshReflectorMaterial } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, use, useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { Calm } from "./Calm";
-import { bodyMaterial, light, loadHer, Performer } from "./her";
-import { Studio } from "./Studio";
-import { isStill } from "@/lib/motion";
+import { chrome, dataMaterial, film, plates, shards, sheet, studio } from "./data";
+import { light, loadHer, Performer } from "./her";
 import { word } from "@/lib/geometry";
-import { asset } from "@/lib/store";
+import { isStill } from "@/lib/motion";
 
-/** Shared with the page. `t` is film time in seconds; the page reads it to place captions. */
-export type Reel = { t: number; end: boolean; x: number; y: number; held: number; scan: number; out: number; freeze: number | null; marks: { x: number; y: number; v: number }[] };
-export const CUT = { a: 0.4, b: 5.2, c: 10.3, d: 14.7, done: 19.2 };
-const ease = (a: number, b: number, x: number) => THREE.MathUtils.smoothstep(x, a, b), mix = THREE.MathUtils.lerp;
-const soft = (a: number, b: number, x: number) => { const k = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return k * k * k * (k * (k * 6 - 15) + 10); };
+/** Shared with the page. `t` is film time in seconds. */
+export type Reel = { t: number; end: boolean; x: number; y: number; push: number; out: number; freeze: number | null };
+/** Three and a half seconds, start to finish. */
+export const END = 3.4;
+const lerp = THREE.MathUtils.lerp, ease = (a: number, b: number, x: number) => THREE.MathUtils.smoothstep(x, a, b);
+const fast = (a: number, b: number, x: number) => 1 - Math.pow(1 - THREE.MathUtils.clamp((x - a) / (b - a), 0, 1), 4), late = (a: number, b: number, x: number) => Math.pow(THREE.MathUtils.clamp((x - a) / (b - a), 0, 1), 3);
+const bump = (a: number, m: number, b: number, x: number) => (x < m ? ease(a, m, x) : 1 - ease(m, b, x));
 
-const noise = /* glsl */ `float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); } float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); } float fbm(vec2 p){ return n2(p) * .5 + n2(p * 2.1 + 3.) * .27 + n2(p * 4.3 + 9.) * .15 + n2(p * 9.1) * .08; }`;
-const wallMaterial = () => new THREE.ShaderMaterial({ uniforms: { ...light, uOpen: { value: 1 }, uCore: { value: new THREE.Vector2(0.5, 0.55) }, uSpread: { value: new THREE.Vector2(0.3, 0.42) }, uEdge: { value: 0 }, uGain: { value: 1 } }, side: THREE.DoubleSide,
-  vertexShader: `varying vec2 vUv; varying vec3 vP; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragmentShader: `uniform float uTime, uOpen, uScan, uEdge, uGain; uniform vec2 uRes, uPointer, uCore, uSpread; varying vec2 vUv; varying vec3 vP; ${noise}
-    float line(float x, float gap){ float d = abs(fract(x / gap - .5) - .5) * gap; return 1. - smoothstep(.4, 1.3, d / max(fwidth(x), 1e-5)); }
-    void main(){
-      vec2 c = uCore + uPointer * vec2(.07, .05), d = (vUv - c) / uSpread; float r = dot(d, d);
-      float haze = fbm(vUv * vec2(5., 3.) + vec2(uTime * .02, -uTime * .012));
-      float glow = exp(-r * 1.15) * (.86 + haze * .28) + exp(-r * .28) * .16;
-      vec3 col = mix(vec3(.030, .046, .054), vec3(.74, .84, .875), pow(clamp(glow, 0., 1.), 1.25)) * smoothstep(0., .3, glow);
-      // A panel with real edges: light falls off into the frame, and seams break it up
-      vec2 e = smoothstep(vec2(0.), vec2(.012, .012), vUv) * smoothstep(vec2(0.), vec2(.012, .012), 1. - vUv);
-      if (uEdge > .5) { col = mix(vec3(.17, .235, .26), vec3(.80, .89, .92), exp(-r * 1.1)) * (.84 + haze * .26) * e.x * e.y; }
-      float gate = smoothstep(uOpen * .5, uOpen * .5 - .012 * (.2 + uOpen), abs(vUv.x - .5)); col *= gate; col += vec3(.9,.97,1.) * gate * (1. - smoothstep(0., .22, uOpen)) * .8;
-      vec3 m = vec3(.0025, .0055, .007) + vec3(.012, .030, .038) * exp(-r * .7) + vec3(.05, .11, .135) * line(vP.y, 2.) * exp(-r * .5) * .55;
-      float s = uScan < 0. ? 0. : step(gl_FragCoord.x / uRes.x, uScan);
-      gl_FragColor = vec4(mix(col * uGain, m, s) + (h2(gl_FragCoord.xy + fract(uTime)) - .5) * .012, 1.);
-      #include <colorspace_fragment>
-    }` });
-/** Air between the lens and the light: lifts the blacks a little where the wall is brightest. */
-const airMaterial = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { ...light, uAmt: { value: 0.05 }, uAt: { value: new THREE.Vector2(0.5, 0.55) } },
-  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
-  fragmentShader: `uniform float uAmt, uTime, uScan; uniform vec2 uAt, uPointer; varying vec2 vUv; ${noise} void main(){ vec2 d = (vUv - uAt - uPointer * .05) * vec2(1.5, 1.7); float g = exp(-dot(d, d) * 2.6) * (.7 + fbm(vUv * vec2(3., 4.) + uTime * .03) * .7); float s = uScan < 0. ? 0. : step(vUv.x, uScan); gl_FragColor = vec4(vec3(.62, .78, .84) * g * uAmt * (1. - s), 1.); }` });
+const skyMaterial = () => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: film,
+  vertexShader: `varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.); }`,
+  fragmentShader: `uniform float uDay, uT; varying vec3 vD; ${studio} void main(){ vec3 d = normalize(vD); float a = atan(d.x, d.z) / 6.28318;
+    float tube = strip(a, 22., .16) * smoothstep(-.02, .03, d.y) * smoothstep(.40, .34, d.y), halo = strip(a, 22., .9) * smoothstep(-.08, .1, d.y) * smoothstep(.6, .2, d.y);
+    vec3 day = mix(vec3(.70, .775, .80), vec3(.865, .915, .93), smoothstep(-.35, .12, d.y)); day = mix(day, vec3(.93, .965, .975), halo * .45); day = mix(day, vec3(1.), tube * .85); day *= 1. - .10 * smoothstep(.3, .8, d.y);
+    gl_FragColor = vec4(mix(vec3(.004, .007, .009), day, uDay), 1.); }` });
+const shadowMaterial = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: film, vertexShader: `varying vec2 vU; void main(){ vU = uv - .5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`, fragmentShader: `uniform float uDay; varying vec2 vU; void main(){ float r = length(vU) * 2.; gl_FragColor = vec4(.10, .16, .19, exp(-r * r * 7.) * .62 * smoothstep(1., .8, r) * uDay); }` });
+/** The lens: speed, colour fringing and one soft bloom of white, all in a single pass. */
+const lensMaterial = () => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { map: { value: null }, uBlur: { value: 0 }, uTwist: { value: 0 }, uWhite: { value: 0 }, uDark: { value: 0 }, uAspect: { value: 1 }, uFocus: { value: new THREE.Vector2(0.5, 0.52) }, uT: film.uT },
+  vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
+  fragmentShader: `uniform sampler2D map; uniform float uBlur, uTwist, uWhite, uDark, uAspect, uT; uniform vec2 uFocus; varying vec2 vU;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + uT) * 43758.5453); }
+    void main(){ vec3 c = vec3(0.); vec2 d = vU - uFocus;
+      if (uBlur < .004) { c = texture2D(map, vU).rgb; }
+      else { float j = h(gl_FragCoord.xy); vec3 w = vec3(0.); for (int i = 0; i < 12; i++) { float t = (float(i) + j) / 12., k = 1. - t * uBlur * .42, a = (t - .5) * uTwist; vec2 q = vec2(d.x * uAspect, d.y) * k; q = mat2(cos(a), -sin(a), sin(a), cos(a)) * q; q.x /= uAspect; vec3 g = max(vec3(0.), vec3(1.) - abs(t * 2. - vec3(.35, 1., 1.65))) + 1.5; c += texture2D(map, uFocus + q).rgb * g; w += g; } c /= w; }
+      c = mix(c, vec3(.94, .975, .98), uWhite); c *= 1. - uDark; c += (h(gl_FragCoord.xy + 3.) - .5) * .018; gl_FragColor = vec4(c, 1.); }` });
 
-function Title({ tall }: { tall: boolean }) {
-  const mat = useMemo(() => {
-    const t = new THREE.TextureLoader().load(asset("textures/steel.jpg")); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.6, 1.6);
-    const m = new THREE.MeshPhysicalMaterial({ color: "#c3d0d3", metalness: 1, roughness: 0.24, bumpMap: t, bumpScale: 0.7, envMapIntensity: 1.5 });
-    m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uReveal: light.uReveal, uRes: light.uRes, uScan: light.uScan }); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uReveal, uScan; uniform vec2 uRes;").replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n float sx = gl_FragCoord.x / uRes.x; if (sx > uReveal) discard;").replace("#include <opaque_fragment>", `
-      // Against the light the letters are dark steel with lit edges; in the measured half they carry the light themselves
-      float lum = dot(outgoingLight, vec3(.3, .5, .2)); float half_ = step(sx, uScan); outgoingLight = mix(outgoingLight * mix(.10, .36, smoothstep(.5, 1.8, lum)), outgoingLight * 1.05, half_);
-      #include <opaque_fragment>`); };
-    return m;
-  }, []);
-  const words = useMemo(() => [word("FAI", 0.22, 0.014), word("LAB", 0.22, 0.014)], []);
-  const S = tall ? 3.65 : 7.05, gap = tall ? 0 : 3.6;
-  return <group position={tall ? [0, 0, 3.6] : [-1.1, 12.6, -3.4]}>{words.map((w, n) => <group key={n} scale={S} position={tall ? [(-w.width * S) / 2, 5.5 - n * 3.05, 0] : [n ? gap : -gap - w.width * S, -S * 0.34, 0]}>{w.letters.map((l, i) => <mesh key={i} geometry={l.g} material={mat} position-x={l.x} />)}</group>)}</group>;
+function claim(tall: boolean) {
+  const lines = tall ? ["WE ARE", "DATA"] : ["WE ARE DATA"], W = tall ? 1024 : 2048, H = tall ? 520 : 262, c = document.createElement("canvas"); c.width = W; c.height = H; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4;
+  const draw = () => { const g = c.getContext("2d")!; g.clearRect(0, 0, W, H); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "alphabetic"; (g as unknown as { fontStretch: string }).fontStretch = "expanded"; lines.forEach((l, i) => { g.font = "900 300px Archivo, sans-serif"; const k = Math.min(2.2, (W - 30) / g.measureText(l).width); g.save(); g.translate(W / 2, tall ? 236 + i * 256 : 238); g.scale(k, 1); g.fillText(l, 0, 0); g.restore(); }); t.needsUpdate = true; };
+  draw(); void document.fonts?.load("900 300px Archivo").then(draw); return { t, r: W / H };
 }
+function lathe(p: number[][]) { return new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), 72); }
 
-function Film({ reel, tall }: { reel: RefObject<Reel>; tall: boolean }) {
+function Film({ reel, tall, light: small }: { reel: RefObject<Reel>; tall: boolean; light: boolean }) {
   const her = use(loadHer()), { gl, scene } = useThree();
-  const cast = useMemo(() => { const m = bodyMaterial(); return { m, lead: new Performer(her, m, tall ? 1500 : 2200), six: Array.from({ length: 6 }, () => new Performer(her, m, 700)) }; }, [her, tall]);
-  useEffect(() => () => { cast.lead.dispose(); cast.six.forEach((s) => s.dispose()); }, [cast]);
-  const mats = useMemo(() => ({ wall: wallMaterial(), arc: wallMaterial(), air: airMaterial() }), []);
-  const wall = useRef<THREE.Mesh>(null!), arc = useRef<THREE.Mesh>(null!), title = useRef<THREE.Group>(null!), floor = useRef<THREE.Mesh>(null!), air = useRef<THREE.Mesh>(null!), six = useRef<THREE.Group>(null!), solo = useRef<THREE.Group>(null!);
-  const last = useRef({ shot: "", x: 0, y: 0, scan: -0.1, t: 0 });
-  useEffect(() => { scene.background = new THREE.Color("#010203"); }, [scene]);
-  const v = useMemo(() => new THREE.Vector3(), []);
+  const set = useMemo(() => {
+    const map = sheet(small ? 768 : 1024), body = dataMaterial(map), lead = new Performer(her, body, small ? 800 : 1500, plates(her)), loose = shards(map, small ? 110 : 200), metal = chrome(), letters = chrome(), says = claim(tall);
+    letters.uniforms.uTone.value = 0.8; const R = tall ? 5.5 : 6.3;
+    const base = lathe([[0.01, 0], [R - 0.75, 0], [R - 0.7, -0.12], [R - 0.2, -0.12], [R - 0.12, 0.1], [R, 0.1], [R, -0.5], [R - 0.12, -0.56], [R - 0.12, -0.72], [R, -0.78], [R, -2.3], [R - 0.16, -2.42]].reverse());
+    const halo = lathe([[R - 1.5, 0.1], [R - 1.42, -0.1], [R - 0.3, -0.1], [R - 0.12, 0.05], [R, 0.05], [R, 1.0], [R - 0.12, 1.06], [R - 0.12, 1.2], [R, 1.26], [R, 1.7], [R - 1.2, 1.85]]);
+    const cables = Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * Math.PI * 2 + 0.35, r = R - 1.2 - (i % 3) * 0.5, x = Math.sin(a) * r, z = Math.cos(a) * r * 0.8 - 0.8, low = i % 2 ? 1 : 0; return new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[x, 23.2, z], [x * 1.05, 19.5 - (i % 4), z - 0.3], [x * (0.8 - low * 0.15), 14.5 - (i % 3) * 1.2, z * 0.7 - 1.6], [x * 0.12, 14.6 - i * 0.34, -1.15]].map((p) => new THREE.Vector3(...(p as [number, number, number])))), 30, 0.045 + (i % 3) * 0.022, 5); });
+    const words = [word("FAI", 0.2, 0.014), word("LAB", 0.2, 0.014)];
+    const target = new THREE.WebGLRenderTarget(4, 4, { samples: 4 }), lens = lensMaterial(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), lens), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), post = new THREE.Scene(); quad.frustumCulled = false; post.add(quad);
+    return { map, body, lead, loose, metal, letters, says, base, halo, cables, words, target, lens, post, flat, sky: skyMaterial(), shade: shadowMaterial(), print: new THREE.MeshBasicMaterial({ map: says.t, color: "#071a22", transparent: true, depthWrite: false, toneMapped: false }) };
+  }, [her, tall, small]);
+  useEffect(() => () => { set.lead.dispose(); set.map.dispose(); set.says.t.dispose(); set.target.dispose(); [set.base, set.halo, ...set.cables].forEach((g) => g.dispose()); }, [set]);
+  useEffect(() => { scene.background = null; gl.autoClear = true; }, [scene, gl]);
+  const title = useRef<THREE.Group>(null!), text = useRef<THREE.Mesh>(null!), rig = useRef<THREE.Group>(null!), was = useRef({ stage: "", frames: 0, x: 0, y: 0, pull: 0, touch: 9 });
+  const v = useMemo(() => ({ a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), eye: new THREE.Vector3(), aim: new THREE.Vector3() }), []);
 
-  useFrame(({ camera, clock }, raw) => {
-    const R = reel.current, L = last.current, cam = camera as THREE.PerspectiveCamera, dt = Math.min(raw, 0.066);
-    if (R.freeze !== null) R.t = R.freeze; else R.t += R.end || isStill() ? 0 : dt;
-    if (R.t >= CUT.done && !R.end) R.end = true;
-    const T = R.t, run = clock.elapsedTime, k = 1 - Math.exp(-dt * 3.2);
-    L.x += (R.x - L.x) * k; L.y += (R.y - L.y) * k; light.uPointer.value.set(L.x, L.y); light.uTime.value = run; gl.getDrawingBufferSize(light.uRes.value);
-    const shot = T < CUT.b ? "a" : T < CUT.c ? "b" : T < CUT.d ? "c" : "d", cut = shot !== L.shot; L.shot = shot;
-    const lead = cast.lead, W = mats.wall.uniforms, breath = Math.sin(run * 1.35);
-    solo.current.visible = shot !== "c"; six.current.visible = arc.current.visible = shot === "c"; wall.current.visible = shot !== "c"; title.current.visible = shot === "d"; floor.current.visible = true;
-    light.uScan.value = -1; light.uReveal.value = 2; W.uEdge.value = 0; W.uGain.value = 1; mats.air.uniforms.uAmt.value = 0.05;
-    cam.fov = 28; lead.group.position.set(0, 0, 0); lead.group.rotation.set(0, 0, 0);
+  useFrame(({ camera, clock, size }, raw) => {
+    const R = reel.current, L = was.current, cam = camera as THREE.PerspectiveCamera, dt = Math.min(raw, 0.05), run = clock.elapsedTime, lead = set.lead;
+    // The clock starts once the first frames are truly on screen
+    if (R.freeze !== null) R.t = R.freeze; else if (++L.frames > 3 && !R.end && !(isStill() && R.t < 0.01)) R.t += Math.min(raw, 0.12);
+    if (R.t >= END) { R.t = END; R.end = true; } const T = R.t, k = 1 - Math.exp(-dt * 5);
+    L.x += (R.x - L.x) * k; L.y += (R.y - L.y) * k; light.uTime.value = film.uT.value = run; light.uScan.value = -1; light.uPointer.value.set(L.x, L.y); light.uBack.value.set(0, 0, -1); gl.getDrawingBufferSize(light.uRes.value);
 
-    if (shot === "a") {
-      // A door of light opens. She lifts one arm and the weight goes into one hip.
-      const u = T - CUT.a, open = soft(0, 2.6, u); W.uEdge.value = 1; W.uOpen.value = Math.max(0.0, 0.012 * ease(0, 0.25, u) + open); W.uCore.value.set(0.5, 0.5); W.uSpread.value.set(0.6, 0.55);
-      wall.current.position.set(0, tall ? 13 : 12.5, -9); wall.current.rotation.set(0, 0, 0); wall.current.scale.set(tall ? 15 : 17, tall ? 28 : 27, 1); light.uBack.value.set(0, 0.05, -1); light.uGlow.value = open;
-      lead.pose("stand", "contra", soft(1.3, 4.5, u), breath); lead.group.rotation.y = mix(-0.5, -0.08, soft(0, 4.6, u));
-      const z = mix(tall ? 90 : 80, tall ? 66 : 51, soft(0, 5.4, u)); cam.position.set(L.x * 3 + mix(-6, 1, soft(0, 5, u)), mix(6.5, 9, soft(0, 5, u)) + L.y, z); cam.lookAt(0, mix(7.6, tall ? 9.2 : 11.4, soft(0, 5, u)), 0);
-      mats.air.uniforms.uAmt.value = 0.02 * open;
-    } else if (shot === "b") {
-      // Swan, from the floor.
-      const u = T - CUT.b; wall.current.position.set(-30, 13, 0); wall.current.rotation.set(0, Math.PI / 2, 0); wall.current.scale.set(130, 44, 1); W.uOpen.value = 2; W.uCore.value.set(mix(0.40, 0.44, ease(0, 5, u)), 0.40); W.uSpread.value.set(0.17, 0.36); light.uBack.value.set(-1, 0.1, 0.1); light.uGlow.value = 1;
-      const up = soft(0.35, 2.9, u), leg = soft(2.7, 4.7, u); if (leg > 0) lead.pose("swan", "swanleg", leg, breath); else lead.pose("prone", "swan", up, breath);
-      lead.group.position.z = 3;
-      const a = tall ? mix(0.34, 0.16, soft(0, 5.4, u)) : mix(0.1, -0.16, soft(0, 5.4, u)), d = tall ? mix(84, 78, soft(0, 5.4, u)) : mix(47, 41, soft(0, 5.4, u)); cam.position.set(Math.cos(a) * d, mix(2.0, 3.4, soft(0, 5, u)) + L.y * 0.7, Math.sin(a) * d + L.x * 3); cam.lookAt(0, tall ? 7.2 : mix(3.8, 4.7, up), tall ? 0.9 : -0.6);
-      mats.air.uniforms.uAmt.value = 0.028;
-    } else if (shot === "c") {
-      // One movement, six moments of it, standing along a curved screen.
-      const u = T - CUT.c, C = mats.arc.uniforms; C.uOpen.value = 2; C.uEdge.value = 1; C.uCore.value.set(0.5, 0.45); C.uSpread.value.set(0.9, 0.9); light.uBack.value.set(0, 0, -1); light.uGlow.value = 1;
-      cast.six.forEach((s, i) => { const f = THREE.MathUtils.clamp(5.4 - i * 1.0 + soft(0.1, 4.6, u) * 0.9 - 0.4, 0, 6), n = Math.min(5, Math.floor(f)); s.pose(`roll${n}`, `roll${n + 1}`, f - n, breath * 0.5); const th = -0.8 + i * 0.31; s.group.position.set(Math.sin(th) * 34, 0, -Math.cos(th) * 34); s.group.rotation.y = -th + Math.PI / 2 - 0.62; s.group.updateMatrixWorld(true); });
-      const q = soft(0, 4.8, u), th = mix(-1.42, -1.24, q), rad = mix(20, 17, q); cam.fov = tall ? 64 : 46; cam.position.set(Math.sin(th) * rad + L.x * 1.5, mix(5.2, 7.4, q) + L.y, -Math.cos(th) * rad); const la = mix(tall ? -0.36 : -0.34, tall ? -0.12 : -0.08, q); cam.lookAt(Math.sin(la) * 34, tall ? 9 : 9.2, -Math.cos(la) * 34);
-      mats.air.uniforms.uAmt.value = 0.012;
-    } else {
-      // The bar passes, and what was a silhouette is measured. The name is what it leaves behind.
-      const u = T - CUT.d, S = R.end || u > 4.4; wall.current.position.set(0, 12, -16); wall.current.rotation.set(0, 0, 0); wall.current.scale.set(120, 48, 1); W.uOpen.value = 2; W.uCore.value.set(0.5, 0.46); W.uSpread.value.set(tall ? 0.10 : 0.21, 0.32); light.uBack.value.set(0, 0.05, -1); light.uGlow.value = 1;
-      const g = R.end ? 0.5 - 0.5 * Math.cos(run * 0.23) : 0; lead.pose("contra", "turn", R.end ? g : 0, breath); lead.group.rotation.y = mix(-0.25, 0, soft(0, 4, u)) + L.x * 0.22;
-      const idle = run - R.held > 3.5; let to = u < 4.2 ? mix(-0.02, 1.02, soft(0.9, 4.0, u)) : idle ? 0.5 + 0.36 * Math.sin(run * 0.33 + 1.2) : R.x * 0.5 + 0.5;
-      if (u < 4.2) { L.scan = to; light.uReveal.value = to; } else { L.scan += (to - L.scan) * (1 - Math.exp(-dt * (idle ? 1.1 : 7))); }
-      if (R.freeze !== null && S) L.scan = to = 0.44; light.uScan.value = L.scan; R.scan = L.scan;
-      const o = R.out; const z = tall ? 48 : mix(55.5, 50.5, soft(0, 4.3, u)); cam.position.set(L.x * 1.6, (tall ? 9.2 : 9.4) + L.y * 0.8 + o * 3, z - o * 24); cam.lookAt(0, (tall ? 9.0 : 9.6) + o * 4, 0);
-      mats.air.uniforms.uAmt.value = 0.02; W.uGain.value = 1 - o * 0.9; light.uGlow.value = 1 - o * 0.6;
-    }
-    cam.updateProjectionMatrix(); cam.updateMatrixWorld(); mats.air.uniforms.uScan = light.uScan;
-    const wind = 9 + breath * 6 + L.x * 30;
-    if (shot === "c") cast.six.forEach((s) => { if (cut) s.hair.reset(); else s.hair.update(dt, 4); });
-    else { lead.group.updateMatrixWorld(true); if (cut || R.freeze !== null) lead.hair.reset(); else lead.hair.update(dt, wind); }
-    // Joint positions for the readouts
-    if (shot === "d") ["upperarm01.R", "lowerarm01.L", "upperleg01.R", "lowerleg01.L"].forEach((b, i) => { v.setFromMatrixPosition(lead.bone(b).matrixWorld).project(cam); R.marks[i] = { x: v.x * 0.5 + 0.5, y: 0.5 - v.y * 0.5, v: i === 0 ? lead.angle("clavicle.R", "upperarm01.R", "lowerarm01.R") : i === 1 ? lead.angle("upperarm01.L", "lowerarm01.L", "wrist.L") : i === 2 ? lead.angle("spine03", "upperleg01.R", "lowerleg01.R") : lead.angle("upperleg01.L", "lowerleg01.L", "foot.L") }; });
-  });
+    // Performance: gathered, thrown open, landed
+    const open = fast(0.78, 1.28, T), land = ease(1.98, 2.5, T), stage = T < 0.78 ? "gather" : T < 1.98 ? "burst" : "land", breath = Math.sin(run * 1.3);
+    if (land > 0) lead.pose("burst", "turn", land, breath * land); else lead.pose("gather", "burst", open, 0);
+    const hover = open * (1 - land) * 3.4; lead.group.position.set(0, hover, 0); lead.group.rotation.set(0, lerp(lerp(-0.5, 0.35, open) + ease(1.1, 2.1, T) * 0.5, L.x * 0.28 + Math.sin(run * 0.31) * 0.07, land), 0); lead.group.updateMatrixWorld(true);
+    film.uBurst.value = Math.min(1.08, fast(0.86, 1.2, T) * 0.86 + ease(1.1, 2.0, T) * 0.22) * (1 - late(1.98, 2.36, T)) + R.out * 1.1;
+    film.uDay.value = ease(0.84, 1.02, T); film.uFlow.value = T < 1 ? T * 0.42 : 0.42 + run * 0.012; set.body.uniforms.uCentre.value.setFromMatrixPosition(lead.bone("spine03").matrixWorld);
+    set.loose.visible = T > 0.85; (set.loose.material as THREE.ShaderMaterial).uniforms.uOut.value = Math.max(T < 2.7 ? fast(0.86, 2.7, T) : 1, 0) * (R.out > 0.02 ? 0 : 1) + (R.out > 0.02 ? R.out * 0.8 : 0);
 
+    // Lens and camera
+    const near = 1 - fast(0.74, 1.1, T), settle = soft5(1.95, 2.75, T);
+    const arm = v.a.setFromMatrixPosition(lead.bone("lowerarm01.L").matrixWorld), sh = v.b.setFromMatrixPosition(lead.bone("upperarm01.L").matrixWorld), back = v.c.setFromMatrixPosition(lead.bone("spine01").matrixWorld), m = ease(0, 0.8, T);
+    const orbit = lerp(0.95, 0.55, ease(0.9, 2.1, T)), D = tall ? 74 : 50, roll = (1 - settle) * (0.16 - ease(1, 2, T) * 0.1);
+    const E = v.eye.set(Math.sin(orbit) * D, 13 - ease(1, 2, T) * 3, Math.cos(orbit) * D), A = v.aim.set(0, 12.6, 0);
+    const fx = tall ? 0 : 0, fy = tall ? 10.0 : 10.7, fz = tall ? 64 : 62; E.lerp(new THREE.Vector3(fx + L.x * 2.2, fy + 1.4 + L.y * 1.2, fz - R.out * 46), settle); A.lerp(new THREE.Vector3(0, fy + R.out * 3, 0), settle);
+    if (near > 0) { const p = arm.lerp(sh, Math.min(1, m * 1.5)).lerp(back, ease(0.5, 1, m) * 0.55); E.lerp(new THREE.Vector3(p.x + 1.75, p.y + 0.4 - m * 0.3, p.z + 1.7 + m * 0.5), near); A.lerp(p, near); }
+    cam.fov = lerp(28, 46, near); cam.position.copy(E); cam.up.set(Math.sin(roll + near * 0.5), Math.cos(roll + near * 0.5), 0); cam.lookAt(A); cam.near = near > 0.5 ? 0.1 : 1; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+
+    // Where the visitor touches, she opens
+    if (R.end) { v.a.set(L.x, L.y, 0.5).unproject(cam).sub(cam.position); const y = cam.position.y + v.a.y * (-cam.position.z / v.a.z); L.touch += ((L.pull > 0.04 ? y : 9 + Math.sin(run * 0.4) * 6) - L.touch) * k; }
+    R.push *= Math.exp(-dt * 1.5); L.pull += (Math.min(1, R.push) - L.pull) * (1 - Math.exp(-dt * 6)); film.uTouch.value = L.touch; film.uPull.value = R.end ? Math.max(L.pull, 0.13 + 0.09 * Math.sin(run * 0.9)) : 0;
+
+    // The claim
+    const say = ease(1.0, 1.14, T) * (1 - ease(2.12, 2.34, T)); text.current.visible = say > 0.01;
+    if (say > 0.01) { const d = D + 13, h = 2 * d * Math.tan((cam.fov * Math.PI) / 360), w = h * cam.aspect * (tall ? 0.94 : 0.93) * (1.12 - fast(1, 1.35, T) * 0.12 + late(2.05, 2.4, T) * 1.3); v.a.copy(cam.position).sub(A).normalize(); text.current.position.copy(cam.position).addScaledVector(v.a, -d); if (tall) text.current.position.y += h * 0.21; text.current.quaternion.copy(cam.quaternion); text.current.scale.set(w, w / set.says.r, 1); set.print.opacity = say; }
+    // The name, letter by letter, out of the blur
+    title.current.visible = T > 2.3; title.current.children.forEach((g, n) => g.children.forEach((l, i) => { const j = n * 3 + i, q = fast(2.36 + j * 0.05, 3.0 + j * 0.06, T); l.position.z = (1 - q) * (tall ? 7 : 5.5); l.rotation.y = (1 - q) * (n ? -1.1 : 1.1); })); set.letters.uniforms.uShow.value = ease(2.34, 2.7, T) * (1 - R.out * 1.6);
+    rig.current.children[1].position.y = 22.6 + (1 - fast(2.0, 2.7, T)) * 16; rig.current.children[0].position.y = -(1 - fast(2.0, 2.6, T)) * 12; rig.current.children[2].visible = T > 2.35; set.metal.uniforms.uShow.value = 1;
+    rig.current.visible = T > 1.95;
+
+    if (L.stage !== stage || R.freeze !== null) { if (stage === "gather" || R.freeze !== null || R.end) lead.hair.reset(); L.stage = stage; } else lead.hair.update(dt, (stage === "land" ? 1.2 + breath : 6) + L.x * 8);
+    const U = set.lens.uniforms; U.uBlur.value = Math.max(0.16 * near, bump(0.74, 0.94, 1.22, T) * 1, bump(2.0, 2.24, 2.75, T) * 0.7, R.out * 0.9); U.uTwist.value = bump(0.74, 0.96, 1.3, T) * 0.5 - bump(2.0, 2.24, 2.7, T) * 0.22; U.uWhite.value = bump(0.86, 0.97, 1.16, T) * 0.75 + ease(0.45, 1, R.out); U.uDark.value = 1 - ease(0, 0.14, T); U.uAspect.value = size.width / size.height;
+    const px = light.uRes.value; if (set.target.width !== px.x || set.target.height !== px.y) set.target.setSize(px.x, px.y);
+    gl.setRenderTarget(set.target); gl.render(scene, cam); gl.setRenderTarget(null); U.map.value = set.target.texture; gl.render(set.post, set.flat);
+  }, 1);
+
+  const S = tall ? 4.6 : 8.2, gap = 3.9;
   return (<>
-    <Studio turn={0.3} />
-    <mesh ref={wall} material={mats.wall}><planeGeometry args={[1, 1]} /></mesh>
-    <mesh ref={arc} material={mats.arc} position={[0, 12.9, 0]}><cylinderGeometry args={[42, 42, 23.5, 96, 1, true, Math.PI - 1.15, 2.4]} /></mesh>
-    <group ref={solo}><primitive object={cast.lead.group} /><primitive object={cast.lead.hair.mesh} /></group>
-    <group ref={six}>{cast.six.map((s, i) => <group key={i}><primitive object={s.group} /><primitive object={s.hair.mesh} /></group>)}</group>
-    <group ref={title}><Title tall={tall} /></group>
-    <mesh ref={floor} rotation-x={-Math.PI / 2} position-y={-0.02}><planeGeometry args={[220, 220]} /><MeshReflectorMaterial resolution={tall ? 384 : 640} blur={[260, 60]} mixBlur={0.9} mixStrength={2} mirror={1} color="#7f8b8f" roughness={1} metalness={0} envMapIntensity={0.26} depthScale={0} /></mesh>
-    <mesh ref={air} material={mats.air} frustumCulled={false} renderOrder={20}><planeGeometry args={[2, 2]} /></mesh>
+    <mesh material={set.sky} renderOrder={-10} position={[0, 9, 0]}><sphereGeometry args={[130, 48, 24]} /></mesh>
+    <mesh material={set.shade} rotation-x={-Math.PI / 2} position-y={-2.45}><planeGeometry args={[34, 34]} /></mesh>
+    <primitive object={set.lead.group} /><primitive object={set.lead.hair.mesh} /><primitive object={set.loose} />
+    <mesh ref={text} material={set.print} renderOrder={-5}><planeGeometry args={[1, 1]} /></mesh>
+    <group ref={rig}><mesh geometry={set.base} material={set.metal} /><mesh geometry={set.halo} material={set.metal} /><group>{set.cables.map((g, i) => <mesh key={i} geometry={g} material={set.metal} />)}</group></group>
+    <group ref={title} position={tall ? [0, 0, 7] : [0, 12.4, -4]}>{set.words.map((w, n) => <group key={n} scale={S} position={tall ? [(-w.width * S) / 2, 5.2 - n * 3.7, 0] : [n ? gap : -gap - w.width * S, -S * 0.34, 0]}>{w.letters.map((l, i) => <mesh key={i} geometry={l.g} material={set.letters} position-x={l.x} />)}</group>)}</group>
   </>);
 }
-function Fit({ reel }: { reel: RefObject<Reel> }) { const tall = useThree((s) => s.size.width / s.size.height < 0.8); return <Film key={String(tall)} reel={reel} tall={tall} />; }
+function soft5(a: number, b: number, x: number) { const k = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return k * k * k * (k * (k * 6 - 15) + 10); }
+function Fit({ reel, small }: { reel: RefObject<Reel>; small: boolean }) { const tall = useThree((s) => s.size.width / s.size.height < 0.8); return <Film key={String(tall)} reel={reel} tall={tall} light={small} />; }
 
-export default function FilmScene({ reel, active }: { reel: RefObject<Reel>; active: boolean }) {
+export default function FilmScene({ reel, active, small }: { reel: RefObject<Reel>; active: boolean; small: boolean }) {
   return (
-    <Canvas aria-hidden dpr={[1, 1.6]} frameloop={active ? "always" : "never"} camera={{ fov: 28, near: 0.5, far: 260, position: [0, 10, 50] }} gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-      <Suspense fallback={null}><Calm /><Fit reel={reel} /></Suspense>
+    <Canvas aria-hidden flat linear dpr={small ? [1, 1.3] : [1, 1.6]} frameloop={active ? "always" : "never"} camera={{ fov: 28, near: 1, far: 300, position: [0, 10, 55] }} gl={{ antialias: false, alpha: false, stencil: false, powerPreference: "high-performance" }} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      <Suspense fallback={null}><Calm /><Fit reel={reel} small={small} /></Suspense>
     </Canvas>
   );
 }

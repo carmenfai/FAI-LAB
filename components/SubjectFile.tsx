@@ -131,7 +131,7 @@ export function SubjectFile() {
 
       {filed.length > 0 && (
         <section data-tone="light" className="plate px-4 py-20 text-ink sm:px-8 sm:py-28">
-          <p className="display pressed max-w-[16ch] text-[clamp(2rem,6.6vw,7.4rem)] leading-[.94]">{filed.length} {filed.length === 1 ? "experiment" : "experiments"}. {filed.length} {filed.length === 1 ? "demonstration" : "demonstrations"}.</p>
+          <p className="display pressed max-w-[16ch] text-[clamp(1.6rem,6.6vw,7.4rem)] leading-[.94]">{filed.length} {filed.length === 1 ? "experiment" : "experiments"}. {filed.length} {filed.length === 1 ? "demonstration" : "demonstrations"}.</p>
           <p className="mt-8 max-w-[44ch] text-xl font-medium text-ink">The evidence is accumulating. It describes what you have done and what you are able to build. It makes no claim about your worth, which was never in question.</p>
         </section>
       )}

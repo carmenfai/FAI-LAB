@@ -6,7 +6,7 @@ import { Link } from "@/lib/nav";
 import { isPreview, lab, useLab } from "@/lib/store";
 
 export const legalLinks = [["Privacy", "/privacy"], ["Cookies", "/cookies"], ["Terms", "/terms"], ["Accessibility", "/accessibility"], ["Contact", "/contact"]];
-const UPDATED = "December 27, 2026";
+const UPDATED = "December 28, 2026";
 const A = ({ href, children }: { href: string; children: ReactNode }) => href.startsWith("/") ? <Link href={href} className="font-semibold underline underline-offset-4">{children}</Link> : <a href={href} target="_blank" rel="noopener" className="font-semibold underline underline-offset-4">{children}</a>;
 const S = ({ title, children }: { title: string; children: ReactNode }) => <section className="grid gap-x-12 gap-y-3 border-t border-ink/35 py-8 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"><h2 className="text-[clamp(1.35rem,2.1vw,1.9rem)] leading-tight font-semibold tracking-[-.02em] [font-stretch:108%]">{title}</h2><div className="min-w-0 max-w-[66ch] space-y-4 text-lg [&_li]:mt-1.5 [&_ul]:list-disc [&_ul]:pl-6">{children}</div></section>;
 
@@ -21,7 +21,7 @@ function Page({ title, lead, children, dated = true }: { title: string; lead: Re
     <Footer />
   </>);
 }
-const who = site.operator ? `FAI LAB is operated by ${site.operator}${site.address ? `, ${site.address}` : ""}.` : "FAI LAB is an independent project operated from the United States.";
+const who = site.operator ? `FAI LAB is operated by ${site.operator}${site.address ? `, ${site.address}` : " in the United States"}.` : "FAI LAB is an independent project operated from the United States.";
 
 function Erase() {
   const { loaded, reports, custom, initials } = useLab(), [ask, setAsk] = useState(false), [msg, setMsg] = useState("");
@@ -110,7 +110,7 @@ export function Terms() {
 export function Accessibility() {
   return (
     <Page title="Accessibility" lead="FAI LAB should be usable by everyone who wants to take part. We work toward the Web Content Accessibility Guidelines 2.2, level AA.">
-      <S title="What is in place"><ul><li>Every function works with a keyboard alone.</li><li>Images that carry meaning have text descriptions, and form fields have labels.</li><li>The opening film is silent, has captions and a text description, and can be paused or skipped.</li><li>Moving scenes can be stopped with &ldquo;Motion&rdquo; at the foot of every page. They stop by themselves if your device is set to reduce motion.</li><li>Sound is off until you turn it on.</li></ul></S>
+      <S title="What is in place"><ul><li>Every function works with a keyboard alone.</li><li>Images that carry meaning have text descriptions, and form fields have labels.</li><li>The opening film is silent, lasts three and a half seconds, has a text description, and does not play if your device is set to reduce motion.</li><li>Moving scenes can be stopped with &ldquo;Motion&rdquo; at the foot of every page. They stop by themselves if your device is set to reduce motion.</li><li>Sound is off until you turn it on.</li></ul></S>
       <S title="Known limits"><ul><li>The light table of films is a visual scene. The same experiments are listed as links directly below it, or on the Experiments page.</li><li>Downloaded PDFs are not tagged for screen readers. The same report can be read in full on the site.</li><li>Films on YouTube depend on YouTube&rsquo;s player and captions.</li></ul></S>
       <S title="Tell us about a barrier"><p>If something does not work for you, use the <A href="/contact">contact form</A> and choose &ldquo;Accessibility&rdquo;. Tell us the page and what you use to browse. We aim to reply within five business days.</p></S>
     </Page>

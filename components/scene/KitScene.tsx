@@ -2,6 +2,7 @@
 import { RoundedBox, useTexture } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Calm } from "./Calm";
+import { small } from "@/lib/motion";
 import { Suspense, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { Studio } from "./Studio";
@@ -142,7 +143,7 @@ function Card({ badge, spin }: { badge: Badge; spin: RefObject<number> }) {
 /** The lab kit turntable, or a single subject badge when `badge` is given. */
 export default function KitScene({ id = "film", spin, active, badge }: { id?: Id; spin: RefObject<number>; active: boolean; badge?: Badge }) {
   return (
-    <Canvas aria-hidden dpr={[1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 30, position: [0, 0, 9.4] }} gl={{ alpha: true, antialias: true }} style={{ position: "absolute", inset: 0, touchAction: "pan-y" }}>
+    <Canvas aria-hidden dpr={small ? [1, 1.4] : [1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 30, position: [0, 0, 9.4] }} gl={{ alpha: true, antialias: true }} style={{ position: "absolute", inset: 0, touchAction: "pan-y" }}>
       <Suspense fallback={null}><Calm />
         <Studio turn={0.6} />
         {badge ? <Card badge={badge} spin={spin} /> : <Turntable id={id} spin={spin} />}
