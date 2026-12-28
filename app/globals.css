@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Archivo";
+  src: url("./fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+@theme {
+  --color-black: #010101;
+  --color-signal: #162329;
+  --color-slate: #3d616d;
+  --color-mist: #8da9ad;
+  --color-synapse: #dbeae5;
+  --color-lightbox: #b4dbe9;
+  --color-ink: #06161d;
+  --font-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+:root { color-scheme: dark; --mx: 0.3; --my: 0.3; }
+html { background: #010101; -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+body { margin: 0; background: #010101; color: var(--color-synapse); font: 400 17px/1.5 var(--font-sans); overflow-x: clip; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+}
+
+@layer components {
+  /* Oversized extended steel lettering */
+  .display { font-weight: 900; font-stretch: 125%; line-height: 0.86; letter-spacing: -0.035em; text-transform: uppercase; text-wrap: balance; }
+  .steel {
+    background-image: url("/textures/steel.jpg"),
+      linear-gradient(calc(168deg + var(--mx) * 24deg), #f4fbfb 0%, #9db1b6 22%, #4c626a 40%, #dfeceb 52%, #7f979d 64%, #2f444c 82%, #a9bfc3 100%);
+    background-blend-mode: overlay;
+    background-size: 420px, 100% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  /* Words pressed into a metal plate */
+  .plate { background-color: #8e9a9c; background-image: url("/textures/steel.jpg"), radial-gradient(120% 90% at 12% 0%, #eef5f4 0%, #a9b6b8 34%, #65757a 70%, #34434a 100%); background-blend-mode: overlay; background-size: 460px, 100% 100%; }
+  .pressed { color: rgba(40, 56, 62, 0.2); filter: url(#press); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; font-weight: 700; font-stretch: 112%; border-radius: 3px; border: 0; transition: background-color .25s, color .25s, transform .12s; }
+  .btn:active { transform: scale(.97); }
+  .btn-light { background: var(--color-synapse); color: #010101; }
+  .btn-light:hover { background: #fff; }
+  .btn-line { background: rgba(1,1,1,.28); color: var(--color-synapse); box-shadow: inset 0 0 0 1.5px rgba(219,234,229,.55); backdrop-filter: blur(8px); }
+  .btn-line:hover { background: var(--color-synapse); color: #010101; }
+  .btn-dark { background: var(--color-ink); color: #f2fafa; }
+  .btn-dark:hover { background: #17414f; }
+
+  .range { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; cursor: grab; }
+  .range:active { cursor: grabbing; }
+  .range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, currentColor var(--fill, 50%), color-mix(in srgb, currentColor 25%, transparent) var(--fill, 50%)); }
+  .range::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, currentColor var(--fill, 50%), color-mix(in srgb, currentColor 25%, transparent) var(--fill, 50%)); }
+  .range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 34px; margin-top: -14px; border-radius: 4px; background: linear-gradient(100deg, #fff, #8fa5aa 45%, #e9f3f2 60%, #5b727a); box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+  .range::-moz-range-thumb { width: 22px; height: 34px; border: 0; border-radius: 4px; background: linear-gradient(100deg, #fff, #8fa5aa 45%, #e9f3f2 60%, #5b727a); box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+
+  /* X-ray film: hovering holds it up to the lightbox */
+  .film img { transition: opacity .5s; }
+  .film .print { opacity: 0; filter: invert(1) hue-rotate(180deg) brightness(1.08) contrast(1.08); }
+  .film:hover .print, .film:focus-visible .print { opacity: 1; }
+  .grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("/textures/grain.jpg"); background-size: 300px; mix-blend-mode: overlay; opacity: .28; }
+  .noscroll { overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
