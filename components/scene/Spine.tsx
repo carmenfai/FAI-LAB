@@ -2,6 +2,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { use, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { isStill } from "@/lib/motion";
 import { filmMaterial } from "./materials";
 import { ribs, unpack, word, type Bone } from "@/lib/geometry";
 import { asset, stage } from "@/lib/store";
@@ -45,7 +46,7 @@ export function Spine() {
     const k = L.init ? 1 - Math.exp(-dt * 7) : 1;
     L.init = true;
     for (const key of ["yaw", "roll", "x", "y", "z", "camZ", "light", "letters", "xray", "sway", "drag"] as const) L[key] += (stage[key] - L[key]) * k;
-    if (stage.spin > 0.02) L.auto += dt * 0.28 * stage.spin;
+    if (stage.spin > 0.02 && !isStill()) L.auto += dt * 0.28 * stage.spin;
     else { const near = Math.round(L.auto / (Math.PI * 2)) * Math.PI * 2; L.auto += (near - L.auto) * (1 - Math.exp(-dt * 3)); }
 
     root.current.rotation.y = L.yaw + L.auto + L.drag + pointer.x * 0.12;

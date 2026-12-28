@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Link } from "@/lib/nav";
 import { code } from "@/content/experiments";
 import { cloudOn, deleteAccount, signIn, signOut, sync } from "@/lib/cloud";
 import { useLab } from "@/lib/store";
@@ -7,7 +8,7 @@ import { useLab } from "@/lib/store";
 /** Says plainly where reports live, and offers sync when the backend is connected. */
 export function Account() {
   const { account, sync: state, dirty } = useLab();
-  const [email, setEmail] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false), [sure, setSure] = useState(false);
+  const [email, setEmail] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false), [sure, setSure] = useState(false), [ok, setOk] = useState(false);
   const run = async (f: () => Promise<unknown>, ok: string, bad: string) => { setBusy(true); setMsg(""); try { await f(); setMsg(ok); } catch { setMsg(bad); } setBusy(false); };
   return (
     <section id="account" className="border-t border-slate/60 px-4 py-20 sm:px-8">
@@ -26,11 +27,13 @@ export function Account() {
           </div>
         </>) : (<>
           <p className="mt-4 text-lg text-mist">Right now, only in this browser. Sign in to be assigned a subject number and open your file on any device. The reports you already have come with you.</p>
-          <form className="mt-6 flex flex-col gap-2 sm:flex-row" noValidate onSubmit={(e) => { e.preventDefault(); if (!/^\S+@\S+\.\S+$/.test(email)) return setMsg("Enter an email address like name@example.com."); void run(() => signIn(email), `Check ${email} for a sign-in link.`, "The link didn't send. Wait a minute and try again."); }}>
-            <label htmlFor="email" className="sr-only">Email</label>
-            <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" className="h-[52px] min-w-0 flex-1 rounded-[3px] bg-signal px-4 placeholder:text-mist" />
+          <form className="mt-6 flex flex-col gap-2 sm:flex-row" noValidate onSubmit={(e) => { e.preventDefault(); if (!/^\S+@\S+\.\S+$/.test(email)) return setMsg("Enter an email address like name@example.com."); if (!ok) return setMsg("Tick the box to agree before an account is created."); void run(() => signIn(email), `Check ${email} for a sign-in link.`, "The link didn't send. Wait a minute and try again."); }}>
+            <label htmlFor="email" className="sr-only">Email address</label>
+            <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" className="h-[52px] w-full min-w-0 shrink-0 sm:w-auto sm:flex-1 sm:shrink rounded-[3px] bg-signal px-4 placeholder:text-mist" />
             <button className="btn btn-light" disabled={busy}>Email me a sign-in link</button>
           </form>
+          <label htmlFor="acct-ok" className="mt-4 flex cursor-pointer items-start gap-3 py-2"><input id="acct-ok" type="checkbox" checked={ok} onChange={(e) => { setOk(e.target.checked); setMsg(""); }} className="mt-1 h-5 w-5 shrink-0" /><span>I am 18 or older, and I agree that FAI LAB stores the reports and logs I write. They can include health information such as measurements, effort, sleep and mood. They are used only to show my file to me on my devices, and I can delete them at any time.</span></label>
+          <p className="mt-1 text-mist"><Link href="/privacy" className="underline underline-offset-4">Privacy policy</Link></p>
         </>)}
         <p role="status" className="mt-4 min-h-6">{msg}</p>
       </div>

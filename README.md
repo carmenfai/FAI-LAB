@@ -53,3 +53,10 @@ The spine, lettering, lab kit and all twelve X-ray plates were made for this sit
 
 ## The Lab Rats sign-up
 The form on `/community` uses Netlify Forms. In Netlify, open Forms and turn on form detection, then redeploy once. Sign-ups appear there and can be emailed to you.
+
+## Before you accept sign-ups or sell anything
+
+- `content/site.ts` holds `operator` (legal name), `address` (postal address or PO box), `law` (governing state) and `email`. The policies show each one as soon as it is filled in.
+- `components/Legal.tsx` holds the privacy policy, cookie notice, terms, accessibility statement and contact form. Change it whenever the site starts collecting something new.
+- Turn on form detection in Netlify (Project configuration, Forms), or the contact and Lab Rats forms will not deliver.
+- Do not switch on accounts (Supabase), analytics or a shop until the policies cover them.

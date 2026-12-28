@@ -48,8 +48,8 @@ export function Studio() {
       <div className="mt-12 grid gap-14 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <form onSubmit={save} className="grid content-start gap-x-4 gap-y-6 sm:grid-cols-2">
           <h2 className="text-2xl font-bold [font-stretch:112%] sm:col-span-2">{edit ? `Editing ${code(edit.no)}, ${edit.title}` : "New experiment"}</h2>
-          {L("title", "Title", <input {...bind("title")} placeholder="The Courage Experiment" className={`${one} placeholder:text-mist/70`} />, true)}
-          {L("youtube", "YouTube link", <input {...bind("youtube")} placeholder="https://youtu.be/..." className={`${one} placeholder:text-mist/70`} />, true)}
+          {L("title", "Title", <input {...bind("title")} placeholder="The Courage Experiment" className={`${one} placeholder:text-mist`} />, true)}
+          {L("youtube", "YouTube link", <input {...bind("youtube")} placeholder="https://youtu.be/..." className={`${one} placeholder:text-mist`} />, true)}
           {L("movement", "Movement", <input {...bind("movement")} className={one} />)}
           {L("minutes", "Minutes", <input {...bind("minutes")} type="number" min={1} className={one} />)}
           {L("department", "Department", <select {...bind("department")} className={one}>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>)}

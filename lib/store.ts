@@ -150,6 +150,8 @@ export const lab = {
   file(id: string) { const r = state.reports[id]; if (r) put({ ...r, status: "filed", filedAt: r.filedAt ?? Date.now(), updatedAt: Date.now() }); },
   reopen(id: string) { const r = state.reports[id]; if (r) put({ ...r, status: "draft", updatedAt: Date.now() }); },
   remove(id: string) { const r = state.reports[id]; if (r) put({ ...r, deleted: true, values: {}, updatedAt: Date.now() }); },
+  /** Removes everything this site has saved in the browser. */
+  erase() { try { localStorage.removeItem(KEY); localStorage.removeItem("fai-lab.v1"); } catch { /* storage blocked */ } state = { ...state, reports: {}, initials: "", custom: [], dirty: [] }; listeners.forEach((l) => l()); },
   setInitials(initials: string) { patch({ initials }); changed.forEach((f) => f()); },
   saveCustom(x: Experiment) { boot(); patch({ custom: [...state.custom.filter((c) => c.slug !== x.slug), x] }); },
   removeCustom(slug: string) { patch({ custom: state.custom.filter((c) => c.slug !== slug) }); },

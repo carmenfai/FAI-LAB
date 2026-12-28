@@ -30,24 +30,25 @@ export function Community() {
   const all = useCatalog();
   const go = useGo();
   const [name, setName] = useState(""), [pledge, setPledge] = useState("");
-  const [email, setEmail] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false), [yes, setYes] = useState(false);
   const spin = useRef(0), last = useRef<number | null>(null), box = useRef<HTMLDivElement>(null);
   const [up, setUp] = useState(false), [active, setActive] = useState(true);
   useEffect(() => { setUp(true); const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting)); io.observe(box.current!); return () => io.disconnect(); }, []);
   const join = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email)) return setMsg("Enter an email address like name@example.com.");
+    if (!yes) return setMsg("Tick the box to confirm you are 18 or older and want these emails.");
     if (isPreview) return setMsg("Sign-up works on the live site. This is the preview.");
     setBusy(true);
     try {
-      const r = await fetch("/__forms.html", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ "form-name": "lab-rats", email, name, pledge, "bot-field": "" }).toString() });
+      const r = await fetch("/__forms.html", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ "form-name": "lab-rats", email, consent: "I am 18 or older and want emails about FAI LAB group experiments.", "bot-field": "" }).toString() });
       if (!r.ok) throw new Error();
-      setMsg("You're on the list. We'll write when the first group experiment opens."); setEmail("");
+      setMsg("You're on the list. We'll write when the first group experiment opens."); setEmail(""); setYes(false);
     } catch { setMsg("That didn't go through. Try again in a minute."); }
     setBusy(false);
   };
   const begin = () => { const x = all.find((e) => e.slug === "foundation"); if (!x) return; const id = lab.begin(x); if (pledge.trim()) lab.set(id, "testing", `For seven days I will ${pledge.trim()}`); go(`/reports/${id}`); };
-  const field = "mt-1.5 h-[52px] w-full rounded-[3px] bg-white/10 px-4 text-lg placeholder:text-mist focus:bg-white/15";
+  const field = "mt-1.5 h-[52px] w-full rounded-[3px] bg-white/10 px-4 shadow-[inset_0_0_0_1px_rgba(219,234,229,.5)] text-lg placeholder:text-mist focus:bg-white/15";
   return (
     <div className="relative z-10 bg-[#010101]">
       <header className="grid items-center gap-8 px-4 pt-24 pb-16 sm:px-8 lg:min-h-svh lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
@@ -58,6 +59,7 @@ export function Community() {
           <div className="mt-8 grid max-w-[34rem] gap-4">
             <label>Name on your card<input id="rat-name" value={name} maxLength={18} onChange={(e) => setName(e.target.value)} placeholder={initials || "First name or initials"} className={field} /></label>
             <label>For seven days I will<input id="rat-pledge" value={pledge} maxLength={60} onChange={(e) => setPledge(e.target.value)} placeholder="train before I open my phone" className={field} /></label>
+            <p className="text-mist">Your name and commitment stay in this browser. They are used only to draw the card and open your report.</p>
             <div className="flex flex-wrap gap-2"><button onClick={begin} className="btn btn-light">Start the seven days</button><PdfButton busy="Drawing card" done="Card saved" fail="Card failed, try again" make={async () => saveFile("FAI-LAB-lab-rat.png", await drawCard(name.trim() || initials, pledge.trim()))}>Save my card</PdfButton></div>
           </div>
         </div>
@@ -72,10 +74,12 @@ export function Community() {
       </section>
       <section data-tone="light" className="plate px-4 py-20 text-ink sm:px-8 sm:py-32">
         <h2 className="display pressed max-w-[12ch] text-[clamp(2.2rem,7.6vw,8.6rem)] leading-[.93]">Join the next group trial</h2>
-        <form onSubmit={join} noValidate className="mt-10 max-w-[34rem] text-white"><label htmlFor="rat-email" className="text-lg font-medium">We will email you when a group experiment opens, and not otherwise.</label>
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row"><input id="rat-email" type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setMsg(""); }} placeholder="name@example.com" className="h-[52px] min-w-0 flex-1 rounded-[3px] bg-white/85 px-4 text-ink placeholder:text-ink/55" /><button disabled={busy} className="btn btn-dark">{busy ? "Sending" : "Join the Lab Rats"}</button></div>
+        <form onSubmit={join} noValidate className="mt-10 max-w-[34rem] text-ink"><label htmlFor="rat-email" className="text-lg font-medium">Your email address</label><p className="mt-1 max-w-[48ch]">We use it to tell you when a group experiment opens, and for nothing else.</p>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row"><input id="rat-email" type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setMsg(""); }} placeholder="name@example.com" className="h-[52px] w-full min-w-0 shrink-0 sm:w-auto sm:flex-1 sm:shrink rounded-[3px] bg-white px-4 text-ink shadow-[inset_0_0_0_1px_rgba(6,22,29,.6)] placeholder:text-ink/75" /><button disabled={busy} className="btn btn-dark">{busy ? "Sending" : "Join the Lab Rats"}</button></div>
+          <label htmlFor="rat-yes" className="mt-4 flex max-w-[34rem] cursor-pointer items-start gap-3 py-2 font-medium"><input id="rat-yes" type="checkbox" checked={yes} onChange={(e) => { setYes(e.target.checked); setMsg(""); }} className="mt-1 h-5 w-5 shrink-0 accent-[#06161d] [color-scheme:light]" /><span>I am 18 or older and want emails about FAI LAB group experiments. I can stop them at any time.</span></label>
+          <p className="mt-1">Your address is stored by our host, Netlify. <Link href="/privacy" className="font-semibold underline underline-offset-4">Privacy policy</Link></p>
           <p role="status" className="mt-3 min-h-6 font-medium">{msg}</p></form>
-        <Link href="/experiments" className="mt-6 inline-block min-h-11 font-semibold text-white"><span className="under pb-0.5">Or begin independently</span></Link>
+        <Link href="/experiments" className="mt-6 inline-block min-h-11 font-semibold text-ink"><span className="under pb-0.5">Or begin independently</span></Link>
       </section>
       <Footer />
     </div>

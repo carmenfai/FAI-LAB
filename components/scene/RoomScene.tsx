@@ -2,6 +2,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, use, useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
+import { Calm } from "./Calm";
 import { loadHer, still } from "./her";
 
 const R = 6, ARC = Math.PI * 1.36;
@@ -46,7 +47,7 @@ function Room({ at, tall }: { at: RefObject<number>; tall: boolean }) {
     top: new THREE.MeshBasicMaterial({ color: "#eef8fa", toneMapped: false }), person: new THREE.MeshStandardMaterial({ color: "#010203", roughness: 0.6 }), hair: new THREE.LineBasicMaterial({ color: "#020405" }),
     under: new THREE.MeshBasicMaterial({ color: "#0b1417", transparent: true, opacity: 0.32, depthWrite: false }),
   }), [relief]);
-  const body = useMemo(() => still(her, "turn", 0.096), [her]);
+  const body = useMemo(() => still(her, "turn", 0.0846), [her]);
   const p = useRef(0), who = useRef<THREE.Group>(null!), l = useRef({ x: 0, y: 0 });
   useEffect(() => () => relief.dispose(), [relief]);
   useFrame(({ camera, pointer, clock }, raw) => {
@@ -68,7 +69,7 @@ function Fit({ at }: { at: RefObject<number> }) { const tall = useThree((s) => s
 export default function RoomScene({ at, active }: { at: RefObject<number>; active: boolean }) {
   return (
     <Canvas aria-hidden flat linear dpr={[1, 1.6]} frameloop={active ? "always" : "never"} camera={{ fov: 44, near: 0.1, far: 40 }} gl={{ antialias: true }} eventSource={typeof document === "undefined" ? undefined : document.body} eventPrefix="client" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-      <Suspense fallback={null}><Fit at={at} /></Suspense>
+      <Suspense fallback={null}><Calm /><Fit at={at} /></Suspense>
     </Canvas>
   );
 }

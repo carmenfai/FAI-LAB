@@ -60,7 +60,7 @@ export function SubjectFile() {
           </dl>
           {!demo && (
             <div className="mt-9 flex flex-wrap items-end gap-3">
-              <label className="block"><span className="block text-mist">Your initials</span><input value={initials} maxLength={4} onChange={(e) => lab.setInitials(e.target.value.toUpperCase())} className="mt-1.5 h-[52px] w-28 rounded-[3px] bg-signal px-4 text-xl font-bold tracking-wide focus:bg-[#1e323b]" /></label>
+              <label className="block"><span className="block text-mist">Initials (optional)</span><input value={initials} maxLength={4} onChange={(e) => lab.setInitials(e.target.value.toUpperCase())} className="mt-1.5 h-[52px] w-28 rounded-[3px] bg-signal px-4 text-xl font-bold tracking-wide focus:bg-[#1e323b]" /></label>
               {real.filed.length + logs.length > 0 && <PdfButton make={async () => (await import("@/lib/pdf")).archivePdf(real.filed, all, subject, logs)}>Download my archive</PdfButton>}
               <button className="btn btn-line" onClick={() => setDemo(true)}>View a demonstration profile</button>
             </div>
@@ -132,7 +132,7 @@ export function SubjectFile() {
       {filed.length > 0 && (
         <section data-tone="light" className="plate px-4 py-20 text-ink sm:px-8 sm:py-28">
           <p className="display pressed max-w-[16ch] text-[clamp(2rem,6.6vw,7.4rem)] leading-[.94]">{filed.length} {filed.length === 1 ? "experiment" : "experiments"}. {filed.length} {filed.length === 1 ? "demonstration" : "demonstrations"}.</p>
-          <p className="mt-8 max-w-[44ch] text-xl font-medium text-white">The evidence is accumulating. It describes what you have done and what you are able to build. It makes no claim about your worth, which was never in question.</p>
+          <p className="mt-8 max-w-[44ch] text-xl font-medium text-ink">The evidence is accumulating. It describes what you have done and what you are able to build. It makes no claim about your worth, which was never in question.</p>
         </section>
       )}
 

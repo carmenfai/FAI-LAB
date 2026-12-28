@@ -1,6 +1,7 @@
 "use client";
 import { RoundedBox, useTexture } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
+import { Calm } from "./Calm";
 import { Suspense, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { Studio } from "./Studio";
@@ -142,7 +143,7 @@ function Card({ badge, spin }: { badge: Badge; spin: RefObject<number> }) {
 export default function KitScene({ id = "film", spin, active, badge }: { id?: Id; spin: RefObject<number>; active: boolean; badge?: Badge }) {
   return (
     <Canvas aria-hidden dpr={[1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 30, position: [0, 0, 9.4] }} gl={{ alpha: true, antialias: true }} style={{ position: "absolute", inset: 0, touchAction: "pan-y" }}>
-      <Suspense fallback={null}>
+      <Suspense fallback={null}><Calm />
         <Studio turn={0.6} />
         {badge ? <Card badge={badge} spin={spin} /> : <Turntable id={id} spin={spin} />}
         <directionalLight position={[-3, 4, 6]} intensity={1.8} color="#f0fbff" />

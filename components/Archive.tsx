@@ -58,7 +58,7 @@ export function Archive({ id, page }: { id?: string; page?: boolean }) {
         <div className="mt-7 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-end">
           <p className="max-w-[44ch] text-lg text-synapse/85">Each experiment uses one movement to examine one human quality. Study the film, conduct the trial, then file your findings.</p>
           <label className="block"><span className="sr-only">Search experiments</span>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search experiments" className="h-12 w-full rounded-[3px] bg-signal px-4 placeholder:text-mist focus:bg-[#1e323b]" /></label>
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search experiments" className="h-12 w-full rounded-[3px] bg-signal px-4 shadow-[inset_0_0_0_1px_rgba(141,169,173,.6)] placeholder:text-mist focus:bg-[#1e323b]" /></label>
         </div>
         <div className="mt-9 flex gap-1 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:[&>*]:shrink-0 sm:flex-wrap" role="group" aria-label="Filter by division">
           {[{ id: "all", name: "All divisions" }, ...departments].map((d) => (

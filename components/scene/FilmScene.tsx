@@ -3,14 +3,16 @@ import { MeshReflectorMaterial } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, use, useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
+import { Calm } from "./Calm";
 import { bodyMaterial, light, loadHer, Performer } from "./her";
 import { Studio } from "./Studio";
+import { isStill } from "@/lib/motion";
 import { word } from "@/lib/geometry";
 import { asset } from "@/lib/store";
 
 /** Shared with the page. `t` is film time in seconds; the page reads it to place captions. */
 export type Reel = { t: number; end: boolean; x: number; y: number; held: number; scan: number; out: number; freeze: number | null; marks: { x: number; y: number; v: number }[] };
-export const CUT = { a: 0.5, b: 5.6, c: 11, d: 15.6, done: 20.2 };
+export const CUT = { a: 0.4, b: 5.2, c: 10.3, d: 14.7, done: 19.2 };
 const ease = (a: number, b: number, x: number) => THREE.MathUtils.smoothstep(x, a, b), mix = THREE.MathUtils.lerp;
 const soft = (a: number, b: number, x: number) => { const k = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return k * k * k * (k * (k * 6 - 15) + 10); };
 
@@ -49,8 +51,8 @@ function Title({ tall }: { tall: boolean }) {
     return m;
   }, []);
   const words = useMemo(() => [word("FAI", 0.22, 0.014), word("LAB", 0.22, 0.014)], []);
-  const S = tall ? 3.42 : 6.55, gap = tall ? 0 : 3.5;
-  return <group position={tall ? [0, 0, 3.6] : [0, 12.6, -3.4]}>{words.map((w, n) => <group key={n} scale={S} position={tall ? [(-w.width * S) / 2, 5.3 - n * 2.9, 0] : [n ? gap : -gap - w.width * S, -S * 0.34, 0]}>{w.letters.map((l, i) => <mesh key={i} geometry={l.g} material={mat} position-x={l.x} />)}</group>)}</group>;
+  const S = tall ? 3.65 : 7.05, gap = tall ? 0 : 3.6;
+  return <group position={tall ? [0, 0, 3.6] : [-1.1, 12.6, -3.4]}>{words.map((w, n) => <group key={n} scale={S} position={tall ? [(-w.width * S) / 2, 5.5 - n * 3.05, 0] : [n ? gap : -gap - w.width * S, -S * 0.34, 0]}>{w.letters.map((l, i) => <mesh key={i} geometry={l.g} material={mat} position-x={l.x} />)}</group>)}</group>;
 }
 
 function Film({ reel, tall }: { reel: RefObject<Reel>; tall: boolean }) {
@@ -65,7 +67,7 @@ function Film({ reel, tall }: { reel: RefObject<Reel>; tall: boolean }) {
 
   useFrame(({ camera, clock }, raw) => {
     const R = reel.current, L = last.current, cam = camera as THREE.PerspectiveCamera, dt = Math.min(raw, 0.066);
-    if (R.freeze !== null) R.t = R.freeze; else R.t += R.end ? 0 : dt;
+    if (R.freeze !== null) R.t = R.freeze; else R.t += R.end || isStill() ? 0 : dt;
     if (R.t >= CUT.done && !R.end) R.end = true;
     const T = R.t, run = clock.elapsedTime, k = 1 - Math.exp(-dt * 3.2);
     L.x += (R.x - L.x) * k; L.y += (R.y - L.y) * k; light.uPointer.value.set(L.x, L.y); light.uTime.value = run; gl.getDrawingBufferSize(light.uRes.value);
@@ -78,16 +80,16 @@ function Film({ reel, tall }: { reel: RefObject<Reel>; tall: boolean }) {
     if (shot === "a") {
       // A door of light opens. She lifts one arm and the weight goes into one hip.
       const u = T - CUT.a, open = soft(0, 2.6, u); W.uEdge.value = 1; W.uOpen.value = Math.max(0.0, 0.012 * ease(0, 0.25, u) + open); W.uCore.value.set(0.5, 0.5); W.uSpread.value.set(0.6, 0.55);
-      wall.current.position.set(0, tall ? 11.5 : 11, -9); wall.current.rotation.set(0, 0, 0); wall.current.scale.set(tall ? 15 : 17, tall ? 25 : 24, 1); light.uBack.value.set(0, 0.05, -1); light.uGlow.value = open;
+      wall.current.position.set(0, tall ? 13 : 12.5, -9); wall.current.rotation.set(0, 0, 0); wall.current.scale.set(tall ? 15 : 17, tall ? 28 : 27, 1); light.uBack.value.set(0, 0.05, -1); light.uGlow.value = open;
       lead.pose("stand", "contra", soft(1.3, 4.5, u), breath); lead.group.rotation.y = mix(-0.5, -0.08, soft(0, 4.6, u));
-      const z = mix(tall ? 86 : 76, tall ? 62 : 47, soft(0, 5.4, u)); cam.position.set(L.x * 3 + mix(-6, 1, soft(0, 5, u)), mix(6.5, 9, soft(0, 5, u)) + L.y, z); cam.lookAt(0, mix(7.6, tall ? 9.2 : 11.4, soft(0, 5, u)), 0);
+      const z = mix(tall ? 90 : 80, tall ? 66 : 51, soft(0, 5.4, u)); cam.position.set(L.x * 3 + mix(-6, 1, soft(0, 5, u)), mix(6.5, 9, soft(0, 5, u)) + L.y, z); cam.lookAt(0, mix(7.6, tall ? 9.2 : 11.4, soft(0, 5, u)), 0);
       mats.air.uniforms.uAmt.value = 0.02 * open;
     } else if (shot === "b") {
       // Swan, from the floor.
       const u = T - CUT.b; wall.current.position.set(-30, 13, 0); wall.current.rotation.set(0, Math.PI / 2, 0); wall.current.scale.set(130, 44, 1); W.uOpen.value = 2; W.uCore.value.set(mix(0.40, 0.44, ease(0, 5, u)), 0.40); W.uSpread.value.set(0.17, 0.36); light.uBack.value.set(-1, 0.1, 0.1); light.uGlow.value = 1;
       const up = soft(0.35, 2.9, u), leg = soft(2.7, 4.7, u); if (leg > 0) lead.pose("swan", "swanleg", leg, breath); else lead.pose("prone", "swan", up, breath);
       lead.group.position.z = 3;
-      const a = tall ? mix(0.34, 0.16, soft(0, 5.4, u)) : mix(0.1, -0.16, soft(0, 5.4, u)), d = tall ? mix(78, 70, soft(0, 5.4, u)) : mix(47, 41, soft(0, 5.4, u)); cam.position.set(Math.cos(a) * d, mix(2.0, 3.4, soft(0, 5, u)) + L.y * 0.7, Math.sin(a) * d + L.x * 3); cam.lookAt(0, tall ? 7.2 : mix(3.8, 4.7, up), tall ? -1.6 : -0.6);
+      const a = tall ? mix(0.34, 0.16, soft(0, 5.4, u)) : mix(0.1, -0.16, soft(0, 5.4, u)), d = tall ? mix(84, 78, soft(0, 5.4, u)) : mix(47, 41, soft(0, 5.4, u)); cam.position.set(Math.cos(a) * d, mix(2.0, 3.4, soft(0, 5, u)) + L.y * 0.7, Math.sin(a) * d + L.x * 3); cam.lookAt(0, tall ? 7.2 : mix(3.8, 4.7, up), tall ? 0.9 : -0.6);
       mats.air.uniforms.uAmt.value = 0.028;
     } else if (shot === "c") {
       // One movement, six moments of it, standing along a curved screen.
@@ -102,7 +104,7 @@ function Film({ reel, tall }: { reel: RefObject<Reel>; tall: boolean }) {
       const idle = run - R.held > 3.5; let to = u < 4.2 ? mix(-0.02, 1.02, soft(0.9, 4.0, u)) : idle ? 0.5 + 0.36 * Math.sin(run * 0.33 + 1.2) : R.x * 0.5 + 0.5;
       if (u < 4.2) { L.scan = to; light.uReveal.value = to; } else { L.scan += (to - L.scan) * (1 - Math.exp(-dt * (idle ? 1.1 : 7))); }
       if (R.freeze !== null && S) L.scan = to = 0.44; light.uScan.value = L.scan; R.scan = L.scan;
-      const o = R.out; const z = tall ? 45 : mix(52, 47, soft(0, 4.5, u)); cam.position.set(L.x * 1.6, (tall ? 9.2 : 9.4) + L.y * 0.8 + o * 3, z - o * 24); cam.lookAt(0, (tall ? 9.0 : 9.6) + o * 4, 0);
+      const o = R.out; const z = tall ? 48 : mix(55.5, 50.5, soft(0, 4.3, u)); cam.position.set(L.x * 1.6, (tall ? 9.2 : 9.4) + L.y * 0.8 + o * 3, z - o * 24); cam.lookAt(0, (tall ? 9.0 : 9.6) + o * 4, 0);
       mats.air.uniforms.uAmt.value = 0.02; W.uGain.value = 1 - o * 0.9; light.uGlow.value = 1 - o * 0.6;
     }
     cam.updateProjectionMatrix(); cam.updateMatrixWorld(); mats.air.uniforms.uScan = light.uScan;
@@ -116,7 +118,7 @@ function Film({ reel, tall }: { reel: RefObject<Reel>; tall: boolean }) {
   return (<>
     <Studio turn={0.3} />
     <mesh ref={wall} material={mats.wall}><planeGeometry args={[1, 1]} /></mesh>
-    <mesh ref={arc} material={mats.arc} position={[0, 11.4, 0]}><cylinderGeometry args={[42, 42, 20.5, 96, 1, true, Math.PI - 1.15, 2.4]} /></mesh>
+    <mesh ref={arc} material={mats.arc} position={[0, 12.9, 0]}><cylinderGeometry args={[42, 42, 23.5, 96, 1, true, Math.PI - 1.15, 2.4]} /></mesh>
     <group ref={solo}><primitive object={cast.lead.group} /><primitive object={cast.lead.hair.mesh} /></group>
     <group ref={six}>{cast.six.map((s, i) => <group key={i}><primitive object={s.group} /><primitive object={s.hair.mesh} /></group>)}</group>
     <group ref={title}><Title tall={tall} /></group>
@@ -129,7 +131,7 @@ function Fit({ reel }: { reel: RefObject<Reel> }) { const tall = useThree((s) =>
 export default function FilmScene({ reel, active }: { reel: RefObject<Reel>; active: boolean }) {
   return (
     <Canvas aria-hidden dpr={[1, 1.6]} frameloop={active ? "always" : "never"} camera={{ fov: 28, near: 0.5, far: 260, position: [0, 10, 50] }} gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-      <Suspense fallback={null}><Fit reel={reel} /></Suspense>
+      <Suspense fallback={null}><Calm /><Fit reel={reel} /></Suspense>
     </Canvas>
   );
 }

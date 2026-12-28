@@ -14,7 +14,7 @@ export function ResearchIndex() {
   return (<>
     <Clear className="min-h-svh">
       <div className="grid min-h-svh content-end gap-12 px-4 pt-28 pb-14 sm:px-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <div className="max-md:bg-paper/55"><h1 className="head text-[clamp(2.6rem,9.4vw,10.5rem)]">Research</h1><p className="mt-5 mb-12 max-w-[42ch] text-lg text-synapse/85">Five divisions examine one subject from five directions. Each has a working instrument and its own experiments.</p><Divisions side={2.6} /></div>
+        <div className="max-md:bg-paper/90"><h1 className="head text-[clamp(2.6rem,9.4vw,10.5rem)]">Research</h1><p className="mt-5 mb-12 max-w-[42ch] text-lg text-synapse/85">Five divisions examine one subject from five directions. Each has a working instrument and its own experiments.</p><Divisions side={2.6} /></div>
       </div>
     </Clear>
     <Footer />
@@ -31,7 +31,7 @@ export function Division({ id }: { id: string }) {
       <div className="flex min-h-svh flex-col justify-between gap-10 px-4 pt-24 pb-10 sm:px-8 md:pt-28">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[22rem] bg-[linear-gradient(180deg,rgba(233,241,242,.9)_30%,transparent)] md:hidden" />
         <div className="relative"><h1 className="head max-w-[12ch] text-[clamp(2rem,6.6vw,7.4rem)]">{d.name}</h1><p className="mt-5 max-w-[34ch] text-lg text-synapse/85">{d.scope}</p></div>
-        {tool && <div className="mt-[34svh] max-w-[31rem] md:mt-0 max-md:-mx-4 max-md:bg-paper/75 max-md:p-4 max-md:backdrop-blur-md"><h2 className="mb-4 border-b border-white/30 pb-2 text-mist">{tool.title}</h2><tool.El /></div>}
+        {tool && <div className="mt-[34svh] max-w-[31rem] md:mt-0 max-md:-mx-4 max-md:bg-paper/90 max-md:p-4 max-md:backdrop-blur-md"><h2 className="mb-4 border-b border-white/30 pb-2 text-mist">{tool.title}</h2><tool.El /></div>}
       </div>
     </Clear>
     <section data-tone="light" className="relative z-10 bg-[#e9eff1] px-4 py-20 text-ink sm:px-8 sm:py-32">

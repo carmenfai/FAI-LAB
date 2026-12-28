@@ -67,7 +67,7 @@ function Identity() {
   usePose(frame(wide, 1.35, 0.56, { contour: 0.05 + f, scan: 0.2 + f, ghost: (1 - f) * 0.45 }));
   return (<>
     <label htmlFor="claim" className="font-semibold">Name something you claim to be</label>
-    <p className="mt-2 flex flex-wrap items-baseline gap-x-3 text-[clamp(1.7rem,3.4vw,3rem)] leading-tight font-semibold [font-stretch:115%]"><span>I am</span><input id="claim" value={claim} maxLength={22} onChange={(e) => setClaim(e.target.value)} style={{ filter: `blur(${(1 - f) * 7}px)`, opacity: 0.4 + f * 0.6 }} className="w-[10ch] min-w-0 flex-1 border-b border-white/50 bg-transparent transition-[filter,opacity] duration-700 focus:!blur-none" /></p>
+    <p className="mt-2 flex flex-wrap items-baseline gap-x-3 text-[clamp(1.7rem,3.4vw,3rem)] leading-tight font-semibold [font-stretch:115%]"><span>I am</span><input id="claim" value={claim} maxLength={22} onChange={(e) => setClaim(e.target.value)} style={{ filter: `blur(${(1 - f) * 7}px)`, opacity: 0.8 + f * 0.2 }} className="w-[10ch] min-w-0 flex-1 border-b border-white/50 bg-transparent transition-[filter,opacity] duration-700 focus:!blur-none" /></p>
     <form className="mt-6" onSubmit={(e) => { e.preventDefault(); const s = t.trim(); if (s && ev.length < 5) { setEv([...ev, s]); setT(""); } }}>
       <label htmlFor="proof">An action from this month that supports it</label>
       <div className="mt-2 flex gap-2"><input id="proof" value={t} maxLength={90} onChange={(e) => setT(e.target.value)} disabled={ev.length >= 5} className="h-12 min-w-0 flex-1 bg-white/10 px-3 focus:bg-white/15" /><button disabled={ev.length >= 5} className="btn btn-light min-h-12 px-5 disabled:opacity-50">Add</button></div>

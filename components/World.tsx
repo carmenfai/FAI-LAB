@@ -1,7 +1,7 @@
 "use client";
 import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { asset } from "@/lib/store";
-import { input, markEls, marks, rest, setStatus, world, type Pose } from "@/lib/world";
+import { input, rest, setStatus, world, type Pose } from "@/lib/world";
 
 const WorldScene = lazy(() => import("./scene/WorldScene"));
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -48,24 +48,12 @@ class Guard extends Component<{ children: ReactNode }, { dead: boolean }> {
 
 export function World() {
   const n = useSyncExternalStore(subscribe, () => open, () => 0);
-  const [note, setNote] = useState("");
   const load = n > 0 || wanted;
   const [light] = useState(() => typeof window !== "undefined" && matchMedia("(max-width: 900px), (pointer: coarse)").matches);
   return (
     <>
-      <div className="neg fixed inset-0 z-0 bg-paper" style={{ height: "100lvh" }}>
+      <div aria-hidden className="neg fixed inset-0 z-0 bg-paper" style={{ height: "100lvh" }}>
         {load && <Guard><Suspense fallback={null}><WorldScene active={n > 0} light={light} /></Suspense></Guard>}
-        <div className="absolute inset-0 z-10">
-          {marks.map((m) => (
-            <div key={m.id} ref={(e) => { markEls[m.id] = e; }} data-side="right" className="group absolute top-0 left-0 opacity-0 transition-opacity duration-500">
-              <button type="button" aria-label={`${m.name}. ${m.note}`} aria-expanded={note === m.id} onClick={() => setNote(note === m.id ? "" : m.id)} onPointerEnter={(e) => { if (e.pointerType === "mouse") setNote(m.id); }} onPointerLeave={(e) => { if (e.pointerType === "mouse") setNote(""); }}
-                className="absolute -top-[22px] -left-[22px] grid h-11 w-11 place-items-center"><span className="block h-2 w-2 rounded-full bg-ink shadow-[0_0_0_5px_rgba(6,22,29,.14)] transition-transform duration-300 group-hover:scale-150" /></button>
-              <span className={`pointer-events-none absolute top-0 h-px bg-synapse/60 transition-[width] duration-500 group-data-[side=right]:left-3 group-data-[side=left]:right-3 ${note === m.id ? "w-10" : "w-4"}`} />
-              <span className={`pointer-events-none absolute -top-3 text-[15px] leading-tight font-semibold whitespace-nowrap group-data-[side=right]:left-9 group-data-[side=left]:right-9 ${note === m.id ? "hidden" : "max-sm:hidden"}`}>{m.name}</span>
-              <span className={`pointer-events-none absolute -top-3 w-52 border-synapse/60 bg-paper/85 p-3 text-[15px] leading-snug backdrop-blur-md transition-all duration-300 group-data-[side=right]:left-[3.25rem] group-data-[side=right]:border-l group-data-[side=left]:right-[3.25rem] group-data-[side=left]:border-r max-sm:w-40 ${note === m.id ? "opacity-100" : "translate-y-1 opacity-0"}`}><b className="mb-1 block">{m.name}</b>{m.note}</span>
-            </div>
-          ))}
-        </div>
       </div>
     </>
   );

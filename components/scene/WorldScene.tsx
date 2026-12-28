@@ -1,17 +1,19 @@
 "use client";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Calm } from "./Calm";
 import { Suspense, use, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { beamMaterial, CHAMBER, floorMaterial, glowMaterial, lensMaterial, tissueMaterial } from "./chamber";
 import { loadHer, still } from "./her";
 import { Studio } from "./Studio";
+import { isStill } from "@/lib/motion";
 import { unpack } from "@/lib/geometry";
 import { figure, kindOf, metres, sizeOf, vertebrae } from "@/lib/models";
 import { input, live, markEls, marks, setStatus, world, type Pose } from "@/lib/world";
 
 function Subject() {
   const [spec, spine, her] = [use(figure("specimen")), use(vertebrae()), use(loadHer())];
-  const woman = useMemo(() => still(her, "contra", 0.0963, -0.97), [her]), atlas = useRef<THREE.Group>(null!), person = useRef<THREE.Group>(null!);
+  const woman = useMemo(() => still(her, "contra", 0.0885, -0.97), [her]), atlas = useRef<THREE.Group>(null!), person = useRef<THREE.Group>(null!);
   const g = useRef<THREE.Group>(null!), auto = useRef(0);
   const rings = useRef<THREE.Group>(null!);
   const geo = useMemo(() => {
@@ -40,7 +42,7 @@ function Subject() {
     const dt = Math.min(raw, 0.08), t = clock.elapsedTime;
     input.velocity *= Math.exp(-dt * 2.4);
     input.drag += input.velocity * dt;
-    if (world.spin > 0.02) auto.current += dt * 0.16 * live.spin;
+    if (world.spin > 0.02) auto.current += isStill() ? 0 : dt * 0.16 * live.spin;
     else { const near = Math.round(auto.current / (Math.PI * 2)) * Math.PI * 2; auto.current += (near - auto.current) * (1 - Math.exp(-dt * 2)); input.drag += (Math.round(input.drag / (Math.PI * 2)) * Math.PI * 2 - input.drag) * (1 - Math.exp(-dt * 0.6)); }
     g.current.rotation.y = live.yaw + auto.current + input.drag;
     g.current.position.y = Math.sin(t * 0.55) * 0.008;
@@ -189,7 +191,7 @@ export default function WorldScene({ active, light }: { active: boolean; light: 
       gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }} onCreated={({ gl }) => gl.setClearColor("#040506", 1)}
       eventSource={typeof document === "undefined" ? undefined : document.body} eventPrefix="client" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
       <fogExp2 attach="fog" args={["#040506", 0.13]} />
-      <Suspense fallback={null}>
+      <Suspense fallback={null}><Calm />
         <Studio turn={0.25} />
         <Subject /><Hall far={light ? 2 : 3} />
         <spotLight position={[0, 4.5, 0.6]} angle={0.5} penumbra={1} intensity={34} color="#e2f4fb" />

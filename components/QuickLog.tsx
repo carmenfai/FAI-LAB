@@ -20,6 +20,7 @@ const clock = () => new Date().toLocaleTimeString("en-US", { hour: "numeric", mi
 export type Draft = Record<string, string>;
 export function LogForm({ id, onSaved, onChange }: { id: string; onSaved: (v: Draft) => void; onChange?: (v: Draft) => void }) {
   const [k, setK] = useState(0), [v, setV] = useState<Draft>({}), [more, setMore] = useState(false), [err, setErr] = useState("");
+  const { account } = useLab();
   const kind = kinds[k];
   const put = (n: Draft) => { const x = { ...v, ...n }; setV(x); setErr(""); onChange?.({ ...x, type: kinds[k].name }); };
   const pick = (i: number) => { setK(i); const x = { ...v, unit: "" }; setV(x); onChange?.({ ...x, type: kinds[i].name }); tick(); };
@@ -31,7 +32,7 @@ export function LogForm({ id, onSaved, onChange }: { id: string; onSaved: (v: Dr
     if (more) { if (v.predicted) out.predicted = v.predicted; if (v.exertion) out.exertion = v.exertion; if (v.note?.trim()) out.note = v.note.trim(); }
     lab.log(out); tick(true); setV({}); setMore(false); onChange?.({ type: kind.name }); onSaved(out);
   };
-  const field = "w-full bg-transparent border-b-2 border-ink/35 focus:border-ink outline-none transition-colors placeholder:text-ink/40";
+  const field = "w-full bg-transparent border-b-2 border-ink/60 focus:border-ink transition-colors placeholder:text-ink/70";
   const dial = (key: "predicted" | "exertion", label: string) => (
     <div><span className="font-medium">{label}</span><div className="mt-2 flex" role="group" aria-label={label}>{Array.from({ length: 10 }, (_, i) => { const n = String(i + 1), on = v[key] === n, under = v[key] && i < +v[key]; return <button type="button" key={n} aria-pressed={on} onClick={() => put({ [key]: on ? "" : n })} className={`min-h-11 flex-1 border-r border-white/60 text-[15px] font-semibold transition-colors last:border-0 ${on ? "bg-ink text-white" : under ? "bg-ink/30" : "bg-ink/10 hover:bg-ink/20"}`}>{n}</button>; })}</div></div>
   );
@@ -50,6 +51,7 @@ export function LogForm({ id, onSaved, onChange }: { id: string; onSaved: (v: Dr
       )}</AnimatePresence>
       <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2"><button className="btn btn-dark px-9">Log it</button><button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="min-h-11 font-semibold"><span className="under pb-0.5">{more ? "Fewer details" : "Add prediction, result or note"}</span></button></div>
       <p role="alert" className="mt-2 min-h-6 font-medium">{err}</p>
+      <p className="text-[15px] text-ink/80">{account ? "Saved to your account, where only you can read it." : "Saved only in this browser. FAI LAB cannot see it."} <Link href="/privacy" className="font-semibold underline underline-offset-4">How your data is handled</Link></p>
     </form>
   );
 }

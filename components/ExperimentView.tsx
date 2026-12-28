@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { Film } from "./Archive";
 import { PdfButton } from "./PdfButton";
 import { departmentName } from "@/content/departments";
@@ -21,6 +22,7 @@ export function ExperimentView({ slug }: { slug: string }) {
   const { loaded } = useLab();
   const { filed, drafts } = useReports();
   const go = useGo();
+  const [play, setPlay] = useState(false);
   const x = all.find((e) => e.slug === slug);
   if (!x) return loaded ? <Missing title="Experiment not found">It may have been renamed or removed from the archive.</Missing> : <div className="min-h-svh bg-[#010101]" />;
   const past = filed.filter((r) => r.slug === slug).reverse(), draft = drafts.find((r) => r.slug === slug);
@@ -37,11 +39,12 @@ export function ExperimentView({ slug }: { slug: string }) {
       </header>
       <div className="mt-8 sm:px-8">
         <div className="relative aspect-video overflow-hidden bg-signal sm:rounded-[3px]">
-          {x.youtubeId && !isPreview ? (
-            <iframe className="absolute inset-0 h-full w-full" src={`https://www.youtube-nocookie.com/embed/${x.youtubeId}`} title={`${x.title}: ${x.movement}`} allow="accelerometer; encrypted-media; fullscreen; gyroscope; picture-in-picture" allowFullScreen loading="lazy" />
+          {x.youtubeId && !isPreview && play ? (
+            <iframe className="absolute inset-0 h-full w-full" src={`https://www.youtube-nocookie.com/embed/${x.youtubeId}?autoplay=1`} title={`${x.title}: ${x.movement}`} allow="accelerometer; encrypted-media; fullscreen; gyroscope; picture-in-picture" allowFullScreen loading="lazy" />
           ) : (<>
             <img src={asset(`plates/${x.plate}.jpg`)} alt={`X-ray view of the ${x.movement} position`} className="absolute inset-0 h-full w-full object-cover" />
-            <p className="absolute bottom-3 left-3 rounded-[3px] bg-[#010101]/80 px-3 py-2 sm:bottom-5 sm:left-5">{x.youtubeId ? "The film plays here on the live site" : "Film coming soon. You can run this experiment from the method below."}</p>
+            {x.youtubeId && !isPreview && <div className="absolute inset-0 grid place-content-center justify-items-center gap-3 bg-[#010101]/45 p-4 text-center"><button className="btn btn-light" onClick={() => setPlay(true)}>Play the film</button><p className="max-w-[40ch] rounded-[3px] bg-[#010101]/80 px-3 py-2">Playing loads the video from YouTube, which may then store cookies. <Link href="/cookies" className="underline underline-offset-4">Cookie notice</Link></p></div>}
+            <p className={`absolute bottom-3 left-3 rounded-[3px] bg-[#010101]/80 px-3 py-2 sm:bottom-5 sm:left-5 ${x.youtubeId && !isPreview ? "hidden" : ""}`}>{x.youtubeId ? "The film plays here on the live site" : "Film coming soon. You can run this experiment from the method below."}</p>
           </>)}
         </div>
         {x.youtubeId && <a href={`https://www.youtube.com/watch?v=${x.youtubeId}`} target="_blank" rel="noopener" className="ml-4 inline-flex min-h-11 items-center underline underline-offset-4 sm:ml-0">Watch on YouTube</a>}
@@ -65,6 +68,7 @@ export function ExperimentView({ slug }: { slug: string }) {
           </dl>
           <button onClick={begin} className="btn btn-light mt-6 w-full">{start}</button>
           <PdfButton className="btn btn-line mt-2 w-full" make={async () => (await import("@/lib/pdf")).reportPdf(x, null)}>Download a blank report</PdfButton>
+          <p className="mt-4 text-mist"><strong className="font-semibold text-synapse">Before you begin.</strong> This is general movement education, and it is not medical advice. Check with a doctor first if you are pregnant, injured, unwell or returning after a break. Stop if you feel pain, dizziness or shortness of breath. <Link href="/terms" className="underline underline-offset-4">Terms</Link></p>
           {past.length > 0 && (
             <div className="mt-8">
               <h2 className={h}>Your trials</h2>

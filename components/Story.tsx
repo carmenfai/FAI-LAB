@@ -110,7 +110,7 @@ export function Story() {
         {/* Opening */}
         <section data-tone="light" className="relative flex h-svh flex-col justify-end px-4 pb-7 sm:px-8 sm:pb-10">
           <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[56%] bg-[linear-gradient(0deg,#010101_38%,rgba(1,1,1,.8)_62%,transparent)] md:hidden" />
-          <h2 className="display steel pointer-events-none absolute inset-x-4 top-[13%] text-[clamp(3.6rem,13.6vw,15rem)] sm:inset-x-8">We are<br />all data</h2>
+          <h2 className="display text-ink pointer-events-none absolute inset-x-4 top-[13%] text-[clamp(3.6rem,13.6vw,15rem)] sm:inset-x-8">We are<br />all data</h2>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <p className="max-w-[11ch] text-[clamp(2rem,4vw,3.6rem)] leading-[1.02] font-bold tracking-tight [font-stretch:112%]">Build the evidence.</p>
             <div className="max-w-[27rem]">
@@ -139,7 +139,7 @@ export function Story() {
           </Step>
           <Step id="step-compare" word="Analyze">
             <div className="flex items-end gap-5 font-black tabular-nums [font-stretch:125%]">
-              <span className="text-7xl leading-[.8] opacity-40">{predicted}</span>
+              <span className="text-7xl leading-[.8] opacity-70">{predicted}</span>
               <span className="mb-1.5 h-1 w-14 bg-current opacity-60" />
               <motion.span key={actual} initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="text-7xl leading-[.8]">{actual}</motion.span>
             </div>
@@ -152,7 +152,7 @@ export function Story() {
           </Step>
           <Step id="step-apply" word="Apply">
             <label htmlFor="apply">{roll.application}</label>
-            <textarea id="apply" rows={2} value={apply} onChange={(e) => { setApply(e.target.value); setSaved(null); }} placeholder="One specific situation" className="mt-3 w-full rounded-[3px] bg-synapse/12 p-3 placeholder:text-synapse/55" />
+            <textarea id="apply" rows={2} value={apply} onChange={(e) => { setApply(e.target.value); setSaved(null); }} placeholder="One specific situation" className="mt-3 w-full rounded-[3px] bg-synapse/12 p-3 placeholder:text-synapse/80" />
             {saved ? (
               <p className="mt-4" role="status">Filed. This result is now part of your record. <Link href={`/reports/${saved}`} className="font-semibold underline underline-offset-4">Open the report</Link></p>
             ) : (

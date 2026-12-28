@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><title>FAI LAB forms</title><meta name="robots" content="noindex"></head><body>
-<!-- Lets Netlify register the Lab Rats form. Submissions appear under Forms in the Netlify project. -->
+<!-- Lets Netlify register the site's two forms. Submissions appear under Forms in the Netlify project. -->
 <form name="lab-rats" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
-<input type="hidden" name="form-name" value="lab-rats"><input name="bot-field"><input type="email" name="email"><input name="name"><input name="pledge">
+<input type="hidden" name="form-name" value="lab-rats"><input name="bot-field" aria-label="Leave empty"><input type="email" name="email" aria-label="Email"><input name="consent" aria-label="Consent">
+</form>
+<form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+<input type="hidden" name="form-name" value="contact"><input name="bot-field" aria-label="Leave empty"><input name="name" aria-label="Name"><input type="email" name="email" aria-label="Email"><input name="topic" aria-label="Topic"><textarea name="message" aria-label="Message"></textarea>
 </form></body></html>

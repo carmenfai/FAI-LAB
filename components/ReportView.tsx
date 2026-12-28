@@ -10,7 +10,7 @@ import { dayWords, measures, readDays, sectionsFor, type Day, type Field } from 
 import { Link, useGo } from "@/lib/nav";
 import { asset, lab, num, showDate, useCatalog, useLab, useReports } from "@/lib/store";
 
-const input = "w-full rounded-[3px] bg-white/75 px-3 shadow-[inset_0_0_0_1px_rgba(6,22,29,.22)] placeholder:text-ink/50 focus:bg-white";
+const input = "w-full rounded-[3px] bg-white/75 px-3 shadow-[inset_0_0_0_1px_rgba(6,22,29,.6)] placeholder:text-ink/70 focus:bg-white";
 
 function Long({ id, value, onChange, label }: { id: string; value: string; onChange: (v: string) => void; label: string }) {
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -139,9 +139,9 @@ export function ReportView({ id }: { id: string }) {
                 const on = done(s.id);
                 return (
                   <li key={s.id} className="max-lg:flex-1">
-                    <button type="button" onClick={() => document.getElementById(`sec-${s.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })} aria-current={at === s.id ? "true" : undefined} aria-label={`${s.title}${on ? ", started" : ""}`} className="group flex w-full items-center gap-3 text-left max-lg:py-1.5">
+                    <button type="button" onClick={() => document.getElementById(`sec-${s.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })} aria-current={at === s.id ? "true" : undefined} className="group flex w-full items-center gap-3 text-left max-lg:py-1.5">
                       <span className={`grid h-8 w-full place-items-center rounded-[5px] text-sm font-bold transition-all duration-500 lg:h-7 lg:w-11 lg:shrink-0 ${on ? "bg-[linear-gradient(170deg,#f6fcfd,#8ba2a9_38%,#dbe8ea_54%,#58707a_82%,#a9bfc5)] shadow-[0_1px_3px_rgba(6,22,29,.45)]" : "shadow-[inset_0_0_0_1.5px_rgba(6,22,29,.38)]"} ${at === s.id ? "ring-2 ring-ink ring-offset-2 ring-offset-lightbox" : ""}`}>{s.letter}</span>
-                      <span className={`text-[15px] leading-tight max-lg:sr-only ${at === s.id ? "font-bold" : "group-hover:underline"}`}>{s.title}</span>
+                      <span className={`text-[15px] leading-tight max-lg:sr-only ${at === s.id ? "font-bold" : "group-hover:underline"}`}>{s.title}</span>{on && <span className="sr-only">, started</span>}
                     </button>
                   </li>
                 );
@@ -160,7 +160,7 @@ export function ReportView({ id }: { id: string }) {
                 {[["Experiment", code(x.no)], ["Division", departmentName(x.department)], ["Movement", x.movement], ...(subject ? [["Subject", subject.slice(8)]] : [])].map(([k, val]) => <div key={k}><dt className="text-sm text-ink/70">{k}</dt><dd className="font-semibold">{val}</dd></div>)}
               </dl>
             </div>
-            <Link href={`/experiments/${x.slug}`} className="film relative block min-h-44 overflow-hidden bg-ink" aria-label={`Back to ${x.title}`}>
+            <Link href={`/experiments/${x.slug}`} className="film relative block min-h-44 overflow-hidden bg-ink">
               <img src={asset(`plates/${x.plate}.jpg`)} alt="" className="absolute inset-0 h-full w-full object-cover" /><img src={asset(`plates/${x.plate}.jpg`)} alt="" className="print absolute inset-0 h-full w-full object-cover" />
               <span className="absolute bottom-3 left-3 rounded-[2px] bg-[#010101]/80 px-2.5 py-1 font-semibold text-synapse">{x.youtubeId ? "Watch the film" : "See the method"}</span>
             </Link>
@@ -198,7 +198,7 @@ export function ReportView({ id }: { id: string }) {
                 <button className="btn bg-white/70 hover:bg-white" onClick={() => go(`/reports/${lab.begin(x)}`)}>Start another trial</button>
               </div>
             ) : (<>
-              <p className="max-w-[56ch]">Nothing here is required. One accurate sentence is worth more than a page of impressive ones.</p>
+              <p className="max-w-[56ch]">Nothing here is required. One accurate sentence is worth more than a page of impressive ones. Stop if anything hurts.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button className="btn btn-dark" onClick={() => { lab.file(id); setJustFiled(true); scrollTo({ top: 0 }); }}>File this report</button>
                 <PdfButton className="btn bg-white/70 hover:bg-white" make={pdf}>Download as it stands</PdfButton>

@@ -37,12 +37,12 @@ export function Kit() {
           <div>
             <div role="tablist" aria-label="What a session leaves behind" className="border-t-2 border-ink">
               {kit.map((x, n) => (
-                <button key={x.id} role="tab" aria-selected={n === i} onClick={() => { spin.current = 0; setI(n); }} className={`block w-full border-b-2 border-ink py-3.5 text-left text-2xl font-extrabold tracking-tight transition-[opacity,font-stretch] duration-300 sm:text-3xl ${n === i ? "[font-stretch:122%]" : "opacity-65 [font-stretch:100%] hover:opacity-100"}`}>{x.name}</button>
+                <button key={x.id} id={`kit-${x.id}`} role="tab" tabIndex={n === i ? 0 : -1} aria-controls="kit-panel" onKeyDown={(e) => { const d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); const m = (n + d + kit.length) % kit.length; spin.current = 0; setI(m); document.getElementById(`kit-${kit[m].id}`)?.focus(); }} aria-selected={n === i} onClick={() => { spin.current = 0; setI(n); }} className={`block w-full border-b-2 border-ink py-3.5 text-left text-2xl font-extrabold tracking-tight transition-[opacity,font-stretch] duration-300 sm:text-3xl ${n === i ? "[font-stretch:122%]" : "opacity-80 [font-stretch:100%] hover:opacity-100"}`}>{x.name}</button>
               ))}
             </div>
             <div className="min-h-[18rem] pt-5 sm:min-h-[16rem]">
               <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={p.id} role="tabpanel" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }}>
+                <motion.div key={p.id} id="kit-panel" role="tabpanel" aria-labelledby={`kit-${p.id}`} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }}>
                   <p className="text-lg font-medium">{p.line}</p>
                   <ul className="mt-4 space-y-1.5">{p.points.map((t) => <li key={t} className="flex gap-3"><span className="mt-[.7em] h-[3px] w-4 shrink-0 bg-ink" />{t}</li>)}</ul>
                 </motion.div>

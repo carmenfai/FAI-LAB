@@ -2,6 +2,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
+import { Calm } from "./Calm";
 import { asset } from "@/lib/store";
 
 /** One sheet on the light table. `plate` is an X-ray image; without one it is a frosted slip of writing. */
@@ -145,7 +146,7 @@ function Sheets({ sheets, api, onOpen, onHold }: { sheets: Sheet[]; api: RefObje
 export default function TableScene({ active, ...p }: { sheets: Sheet[]; api: RefObject<TableApi>; active: boolean; onOpen: (id: string) => void; onHold: (s: Sheet | null) => void }) {
   return (
     <Canvas aria-hidden flat linear dpr={[1, 2]} frameloop={active ? "always" : "never"} camera={{ fov: 33.4, position: [0, -0.55, 10], near: 1, far: 40 }} gl={{ antialias: true, alpha: false }} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-      <Sheets {...p} />
+      <Calm /><Sheets {...p} />
     </Canvas>
   );
 }

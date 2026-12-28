@@ -1,5 +1,6 @@
 "use client";
 import { Canvas } from "@react-three/fiber";
+import { Calm } from "./Calm";
 import { Suspense } from "react";
 import { Letters, Spine } from "./Spine";
 import { Studio } from "./Studio";
@@ -16,7 +17,7 @@ export default function LabScene({ active, onReady }: { active: boolean; onReady
       eventPrefix="client"
       style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
     >
-      <Suspense fallback={null}>
+      <Suspense fallback={null}><Calm />
         <Studio />
         <Spine />
         <Letters onReady={onReady} />
