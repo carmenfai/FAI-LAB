@@ -88,7 +88,7 @@ async function run() {
 const newerThan = (m: Record<string, Report>) => Object.fromEntries(Object.entries(peek().reports).filter(([id, r]) => !m[id] || r.updatedAt > m[id].updatedAt));
 
 export async function signIn(email: string) {
-  const { error } = await (await db()).auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/subject-file` } });
+  const { error } = await (await db()).auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/subject-files` } });
   if (error) throw error;
 }
 /** Sends anything outstanding first, then clears this device so the next person starts clean. */

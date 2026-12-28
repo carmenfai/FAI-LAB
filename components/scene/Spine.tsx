@@ -3,7 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { use, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { filmMaterial } from "./materials";
-import { ribs, unpack, word, type Bone } from "@/lib/geometry";
+import { ribs, unpack, type Bone } from "@/lib/geometry";
 import { asset, stage } from "@/lib/store";
 
 const bones = typeof window === "undefined" ? null : fetch(asset("models/spine.json")).then((r) => r.json());
@@ -101,39 +101,3 @@ export function Spine() {
   );
 }
 const steelDark = new THREE.Color("#d3dfe2"), steelLight = new THREE.Color("#b4c6cc");
-
-/** FAI LAB in brushed steel, with the spine standing in the gap between the words. */
-export function Letters({ onReady }: { onReady: () => void }) {
-  const group = useRef<THREE.Group>(null!);
-  const { width, height } = useThree((s) => s.size);
-  const tall = width / height < 0.8;
-  const grain = useMemo(() => {
-    const t = new THREE.TextureLoader().load(asset("textures/steel.jpg"));
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.6, 1.6); t.anisotropy = 8;
-    return t;
-  }, []);
-  const mat = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#c3d0d3", metalness: 1, roughness: 0.24, bumpMap: grain, bumpScale: 0.7, envMapIntensity: 1.5 }), [grain]);
-  const lines = useMemo(() => (tall ? [word("FAI"), word("LAB")] : [word("FAI LAB")]), [tall]);
-  const ready = useRef(false);
-  const live = useRef(1);
-  useFrame(({ pointer }, dt) => {
-    if (!ready.current) { ready.current = true; onReady(); }
-    live.current += (stage.letters - live.current) * (1 - Math.exp(-dt * 7));
-    const o = live.current;
-    group.current.visible = o > 0.01;
-    const viewH = 2 * 17.2 * Math.tan((28 * Math.PI) / 360), viewW = (viewH * width) / height;
-    const s = (viewW * (tall ? 0.9 : 0.93)) / Math.max(...lines.map((l) => l.width));
-    group.current.scale.setScalar(s);
-    group.current.position.set(0, (tall ? viewH * 0.2 : viewH * 0.1) + (1 - o) * viewH * 1.05, -2.2);
-    group.current.rotation.set(-pointer.y * 0.05, pointer.x * 0.07, 0);
-  });
-  return (
-    <group ref={group}>
-      {lines.map((l, n) => (
-        <group key={n} position={[-l.width / 2, tall ? 0.4 - n * 0.8 : 0, 0]}>
-          {l.letters.map((c, i) => <mesh key={i} geometry={c.g} material={mat} position-x={c.x} />)}
-        </group>
-      ))}
-    </group>
-  );
-}

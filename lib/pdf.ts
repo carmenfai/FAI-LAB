@@ -1,7 +1,7 @@
 import type { jsPDF as Doc } from "jspdf";
 import { departmentName } from "@/content/departments";
 import { code, type Experiment } from "@/content/experiments";
-import { sections, type Field } from "@/content/report";
+import { dayWords, measures, readDays, sectionsFor, type Field } from "@/content/report";
 import { saveFile } from "./save";
 import { asset, stamp, type Report } from "./store";
 
@@ -38,21 +38,21 @@ async function write(d: Doc, x: Experiment, r: Report | null, subject: string) {
   font("bold", 11); d.text(`Experiment ${code(x.no)}`, M, y + 66);
   font("black", 21); const t = d.splitTextToSize(clean(x.title.toUpperCase()), W - M * 2 - 212) as string[];
   d.text(t, M, y + 89, { lineHeightFactor: 1.02 });
-  font("regular", 9.5, MUTE); d.text(clean(`${x.movement}, ${x.minutes} minutes`), M, y + 150);
+  font("regular", 9.5, MUTE); d.text(clean(x.protocol ? x.movement : `${x.movement}, ${x.minutes} minutes`), M, y + 150);
   y += 176;
   // Subject strip
   d.setFillColor(INK); d.rect(M, y, 20, 20, "F"); font("black", 11, "#ffffff"); d.text("A", M + 10, y + 14.2, { align: "center" }); font("black", 12.5); d.text("Subject information", M + 30, y + 14.6);
   y += 30;
   d.setFillColor(ICE); d.rect(M, y, W - M * 2, 42, "F");
-  const cells: [string, string][] = [["Date", v.date ? longDate(v.date) : ""], ["Subject", [subject, v.initials].filter(Boolean).join(", ")], ["Department", departmentName(x.department)], ["Principle", x.principle]];
+  const cells: [string, string][] = [["Date", v.date ? longDate(v.date) : ""], ["Subject", [subject, v.initials].filter(Boolean).join(", ")], ["Division", departmentName(x.department)], ["Principle", x.principle]];
   const cw = [128, 118, 158, 116];
   let cx = M + 10;
   cells.forEach(([k, val], i) => { font("regular", 8, MUTE); d.text(k, cx, y + 15); if (val) { font("bold", 10); d.text(clean(val), cx, y + 30); } else if (!r || i < 2) { d.setDrawColor(MUTE); d.setLineWidth(0.6); d.line(cx, y + 32, cx + cw[i] - 18, y + 32); } cx += cw[i]; });
   y += 60;
 
   const label = (f: Field, w = W - M * 2, lx = M) => { font("bold", 9.5); const l = d.splitTextToSize(clean(f.label), w) as string[]; d.text(l, lx, y); return l.length * 12; };
-  for (const s of sections.slice(1)) {
-    const has = s.fields.some((f) => v[f.key]?.trim());
+  for (const s of sectionsFor(x).slice(1)) {
+    const has = s.fields.some((f) => (f.type === "compare" ? measures.some((m) => v[`b_${m.key}`] && v[`r_${m.key}`]) : f.type === "daily" ? readDays(v.daily).some((d) => d.k || d.n) : !!v[f.key]?.trim()));
     if (r && !has && s.id !== "objective") continue;
     room(96);
     d.setFillColor(INK); d.rect(M, y, 20, 20, "F");
@@ -60,16 +60,33 @@ async function write(d: Doc, x: Experiment, r: Report | null, subject: string) {
     font("black", 12.5); d.text(s.title, M + 30, y + 14.6);
     y += 36;
     if (s.id === "objective") { font("regular", 10); const l = d.splitTextToSize(clean(x.objective), W - M * 2) as string[]; d.text(l, M, y, { lineHeightFactor: 1.35 }); y += l.length * 13.5 + 8; }
-    if (s.id === "procedure" && !r) { font("regular", 9.5, MUTE); for (const [i, m] of x.method.entries()) { const l = d.splitTextToSize(clean(`${i + 1}. ${m}`), W - M * 2) as string[]; room(l.length * 13); d.text(l, M, y); y += l.length * 13; } y += 7; }
+    if (s.id === "procedure" && (!r || x.protocol)) { font("regular", 9.5, MUTE); for (const [i, m] of x.method.entries()) { const l = d.splitTextToSize(clean(`${i + 1}. ${m}`), W - M * 2) as string[]; room(l.length * 13); d.text(l, M, y); y += l.length * 13; } y += 7; }
 
     const small = s.fields.filter((f) => f.type === "number");
     if (small.length && (!r || small.some((f) => v[f.key]))) {
-      const w = (W - M * 2) / 3; room(40);
-      small.forEach((f, i) => { if (r && !v[f.key]) return; font("regular", 8.5, MUTE); d.text(f.label, M + i * w, y); if (r) { font("black", 17); d.text(clean(`${v[f.key]}${f.unit ? ` ${f.unit}` : ""}`), M + i * w, y + 21); } else { d.setDrawColor(MUTE); d.setLineWidth(0.6); d.line(M + i * w, y + 24, M + (i + 1) * w - 40, y + 24); if (f.unit) { font("regular", 8.5, MUTE); d.text(f.unit, M + (i + 1) * w - 36, y + 24); } } });
+      const per = small.length > 3 ? 2 : 3, w = (W - M * 2) / per; room(44 * Math.ceil(small.length / per));
+      small.forEach((f, n) => { const i = n % per; if (n && !i) y += 44; if (r && !v[f.key]) return; font("regular", 8.5, MUTE); d.text(f.label, M + i * w, y); if (r) { font("black", 17); d.text(clean(`${v[f.key]}${f.unit ? ` ${f.unit}` : ""}`), M + i * w, y + 21); } else { d.setDrawColor(MUTE); d.setLineWidth(0.6); d.line(M + i * w, y + 24, M + (i + 1) * w - 40, y + 24); if (f.unit) { font("regular", 8.5, MUTE); d.text(f.unit, M + (i + 1) * w - 36, y + 24); } } });
       y += 44;
     }
     for (const f of s.fields) {
       if (f.type === "number") continue;
+      if (f.type === "compare") {
+        const cols = [M, M + 250, M + 335, M + 420];
+        font("regular", 8.5, MUTE); ["Measurement", "Day 1", "Day 7", "Change"].forEach((t, i) => d.text(t, cols[i], y)); y += 8;
+        for (const m of measures) { const a = v[`b_${m.key}`], b = v[`r_${m.key}`]; if (r && (!a || !b)) continue; d.setDrawColor(RULE); d.setLineWidth(0.7); d.line(M, y, W - M, y); y += 16; font("regular", 10); d.text(clean(`${m.label} (${m.unit})`), cols[0], y); font("bold", 10.5); if (r) { const c = Math.round((parseFloat(b) - parseFloat(a)) * 10) / 10; d.text(clean(a), cols[1], y); d.text(clean(b), cols[2], y); d.text(c > 0 ? `+${c}` : String(c), cols[3], y); } y += 8; }
+        y += 18; continue;
+      }
+      if (f.type === "daily") {
+        readDays(v.daily).forEach((a, i) => {
+          if (r && !a.k && !a.n) return;
+          const l = r && a.n ? (d.splitTextToSize(clean(a.n), W - M * 2 - 150) as string[]) : [""];
+          room(14 * l.length + 12); font("bold", 10); d.text(`Day ${i + 1}`, M, y); font("regular", 10);
+          if (r) { d.text(a.k ? dayWords[a.k] : "Not logged", M + 52, y); d.text(l, M + 150, y, { lineHeightFactor: 1.35 }); }
+          else { let bx = M + 52; for (const o of Object.values(dayWords)) { d.setDrawColor(INK); d.setLineWidth(0.8); d.rect(bx, y - 7, 8, 8); font("regular", 9); d.text(o, bx + 12, y); bx += 24 + d.getTextWidth(o); } }
+          y += 14 * l.length; d.setDrawColor(RULE); d.setLineWidth(0.7); d.line(M, y - 5, W - M, y - 5); y += 11;
+        });
+        y += 8; continue;
+      }
       const val = v[f.key]?.trim();
       if (r && !val) continue;
       const f2 = f.key === "application" ? { ...f, label: x.application } : f;

@@ -1,19 +1,24 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
+import { About } from "../components/About";
 import { Archive } from "../components/Archive";
+import { Community } from "../components/Community";
 import { ExperimentView } from "../components/ExperimentView";
+import { Footer } from "../components/Footer";
 import Home from "../components/Home";
 import { ReportView } from "../components/ReportView";
+import { Division, ResearchIndex } from "../components/Research";
 import { Shell } from "../components/Shell";
+import { Story } from "../components/Story";
 import { Studio } from "../components/Studio";
 import { SubjectFile } from "../components/SubjectFile";
+import { usePath } from "./nav";
 
-const page = (h: string) => (h === "archive" || h === "subject-file" || h === "studio" || /^(experiment|report)-/.test(h) ? h : "home");
 function App() {
-  const [hash, setHash] = useState(location.hash.slice(1));
-  useEffect(() => { const f = () => setHash(location.hash.slice(1)); addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
-  const p = page(hash);
-  useLayoutEffect(() => { const el = p === "home" && hash && hash !== "top" ? document.getElementById(hash) : null; if (el) el.scrollIntoView(); else scrollTo(0, 0); }, [p, hash]);
-  return <Shell>{p === "home" ? <Home /> : p === "archive" ? <Archive page /> : p === "subject-file" ? <SubjectFile /> : p === "studio" ? <Studio /> : p.startsWith("experiment-") ? <ExperimentView key={p} slug={p.slice(11)} /> : <ReportView key={p} id={p.slice(7)} />}</Shell>;
+  const p = usePath(), [, a, b] = p.split("/");
+  useLayoutEffect(() => { const h = location.hash.slice(1), el = (h === "method" || h === "evidence") && document.getElementById(h); if (el) el.scrollIntoView(); else scrollTo(0, 0); }, [p]);
+  const page = a === "lab" ? <><Story /><Footer /></> : a === "research" ? (b ? <Division key={b} id={b} /> : <ResearchIndex />) : a === "experiments" ? (b ? <ExperimentView key={b} slug={b} /> : <><Archive page /><Footer /></>)
+    : a === "reports" ? <ReportView key={b} id={b} /> : a === "subject-files" ? <SubjectFile /> : a === "community" ? <Community /> : a === "about" ? <About /> : a === "studio" ? <Studio /> : <Home />;
+  return <Shell>{page}</Shell>;
 }
 createRoot(document.getElementById("root")!).render(<App />);

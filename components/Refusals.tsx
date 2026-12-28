@@ -25,7 +25,7 @@ export function Refusals() {
   const row = "box-content grid h-[8.6rem] content-center gap-x-10 gap-y-1.5 px-4 sm:px-8 md:h-[clamp(8rem,10.8vw,11.5rem)] md:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] md:items-center";
   const big = "text-left text-[clamp(1.5rem,5.1vw,5.2rem)] leading-[.95] font-black tracking-[-.035em] uppercase [font-stretch:125%]";
   return (
-    <section id="against" className="relative z-10 bg-[#010101] pt-24 pb-24 sm:pt-36">
+    <section id="against" className="relative z-10 bg-[#040506] pt-24 pb-24 sm:pt-36">
       <div className="px-4 sm:px-8">
         <h2 className="max-w-[24ch] text-[clamp(1.9rem,4.4vw,4rem)] leading-[1.02] font-bold tracking-tight [font-stretch:112%]">We stand against intention without participation.</h2>
         <p className="mt-5 max-w-[46ch] text-lg text-mist">Hold each habit up to the light to see what we do in its place.</p>

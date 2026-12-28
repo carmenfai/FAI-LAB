@@ -6,7 +6,7 @@ import { PdfButton } from "./PdfButton";
 import { Scale } from "./Scale";
 import { departmentName } from "@/content/departments";
 import { code } from "@/content/experiments";
-import { sections, type Field } from "@/content/report";
+import { dayWords, measures, readDays, sectionsFor, type Day, type Field } from "@/content/report";
 import { Link, useGo } from "@/lib/nav";
 import { asset, lab, num, showDate, useCatalog, useLab, useReports } from "@/lib/store";
 
@@ -35,6 +35,37 @@ function Timer({ onStop }: { onStop: (min: number) => void }) {
   );
 }
 
+/** Seven days, one mark and one line each. */
+function Daily({ days, locked, onChange }: { days: Day[]; locked: boolean; onChange: (d: Day[]) => void }) {
+  const put = (i: number, d: Partial<Day>) => onChange(days.map((x, n) => (n === i ? { ...x, ...d } : x)));
+  if (locked && !days.some((d) => d.k || d.n)) return null;
+  return (
+    <ol className="col-span-full border-t border-ink/25">
+      {days.map((d, i) => (
+        <li key={i} className="grid gap-x-5 gap-y-2 border-b border-ink/25 py-3 sm:grid-cols-[4rem_auto_minmax(0,1fr)] sm:items-center">
+          <span className="font-bold">Day {i + 1}</span>
+          {locked ? <span className="font-semibold">{d.k ? dayWords[d.k] : "Not logged"}</span> : (
+            <span className="flex gap-1" role="group" aria-label={`Day ${i + 1}`}>{(Object.keys(dayWords) as (keyof typeof dayWords)[]).map((k) => <button key={k} type="button" aria-pressed={d.k === k} onClick={() => put(i, { k: d.k === k ? "" : k })} className={`min-h-11 rounded-[3px] px-3 text-[15px] font-semibold transition-colors ${d.k === k ? "bg-ink text-white" : "bg-white/60 hover:bg-white"}`}>{dayWords[k]}</button>)}</span>)}
+          {locked ? <span className="break-words">{d.n}</span> : <input aria-label={`Day ${i + 1} note`} id={`day-${i}`} maxLength={240} value={d.n} onChange={(e) => put(i, { n: e.target.value })} placeholder="One line" className={`${input} h-11`} />}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Day 1 against day 7, read straight from the measurements. */
+function Compare({ v }: { v: Record<string, string> }) {
+  const rows = measures.flatMap((m) => { const a = num(v[`b_${m.key}`]), b = num(v[`r_${m.key}`]); return a === null || b === null ? [] : [{ ...m, a, b, d: Math.round((b - a) * 10) / 10 }]; });
+  if (!rows.length) return <p className="col-span-full">Your comparison appears here once you have a day 1 and a day 7 measurement.</p>;
+  return (
+    <ul className="col-span-full space-y-5">{rows.map((r) => { const top = Math.max(r.a, r.b, 1), better = r.lower ? r.d < 0 : r.d > 0; return (
+      <li key={r.key}>
+        <span className="flex flex-wrap justify-between gap-x-4 font-medium"><span>{r.label}</span><span className="tabular-nums">{r.d === 0 ? "No change" : `${r.d > 0 ? "+" : "\u2212"}${Math.abs(r.d)} ${r.unit}${better ? ", improved" : ""}`}</span></span>
+        {([["Day 1", r.a], ["Day 7", r.b]] as const).map(([t, n], i) => <span key={t} className="mt-1 grid grid-cols-[3.2rem_minmax(0,1fr)_3.5rem] items-center gap-2 text-sm"><span>{t}</span><span className="h-2.5"><span className={`block h-full rounded-r-[3px] ${i ? "bg-ink" : "shadow-[inset_0_0_0_1.5px_rgba(6,22,29,.6)]"}`} style={{ width: `${Math.max(1, (n / top) * 100)}%` }} /></span><span className="text-right font-bold tabular-nums">{n}</span></span>)}
+      </li>); })}</ul>
+  );
+}
+
 export function ReportView({ id }: { id: string }) {
   const { reports, loaded, sync, account } = useLab();
   const all = useCatalog();
@@ -54,9 +85,10 @@ export function ReportView({ id }: { id: string }) {
   }, [ready]);
 
   if (!r || r.deleted || !x) return loaded && sync !== "syncing" ? <Missing title="Report not found">Reports are kept in the browser where you wrote them, unless you sign in from your Subject File.</Missing> : <div className="min-h-svh bg-lightbox" />;
+  const sections = sectionsFor(x);
   const v = r.values, locked = r.status === "filed";
   const set = (k: string) => (val: string) => lab.set(id, k, val);
-  const done = (sid: string) => sections.find((s) => s.id === sid)!.fields.some((f) => v[f.key]?.trim() && !(f.key === "movements" && v[f.key] === x.movement));
+  const done = (sid: string) => sections.find((s) => s.id === sid)!.fields.some((f) => (f.type === "compare" ? measures.some((m) => v[`b_${m.key}`] && v[`r_${m.key}`]) : f.type === "daily" ? readDays(v.daily).some((d) => d.k || d.n) : !!v[f.key]?.trim() && !(f.key === "movements" && v[f.key] === x.movement)));
   const count = sections.filter((s) => done(s.id)).length;
   const last = filed.filter((f) => f.slug === r.slug && f.id !== id && (f.filedAt ?? 0) < (r.filedAt ?? Infinity)).at(-1);
   const subject = account?.subjectNo ? `Subject ${code(account.subjectNo)}` : "";
@@ -66,6 +98,8 @@ export function ReportView({ id }: { id: string }) {
 
   const control = (f: Field) => {
     const val = v[f.key] ?? "", fid = `f-${f.key}`, before = last?.values[f.key];
+    if (f.type === "compare") return <Compare key={f.key} v={v} />;
+    if (f.type === "daily") return <Daily key={f.key} days={readDays(val)} locked={locked} onChange={(d) => set("daily")(JSON.stringify(d))} />;
     if (locked) {
       if (!val.trim()) return null;
       return f.type === "number" || f.type === "scale"
@@ -87,13 +121,14 @@ export function ReportView({ id }: { id: string }) {
         <div key={f.key}><label htmlFor={fid} className="font-medium">{f.label}{f.unit && <span className="font-normal"> ({f.unit})</span>}</label>
           <input id={fid} type={f.type === "short" ? "text" : f.type} inputMode={f.type === "number" ? "decimal" : undefined} min={0} step="any" maxLength={f.key === "initials" ? 4 : undefined} value={val}
             onChange={(e) => set(f.key)(f.key === "initials" ? e.target.value.toUpperCase() : e.target.value)} className={`${input} mt-2 h-12 [color-scheme:light]`} />
-          {f.type === "number" && before && <p className="mt-1 text-sm">Last trial: {before}{f.unit ? ` ${f.unit}` : ""}</p>}
+          {f.base && num(v[f.base]) !== null && <p className="mt-1 text-sm">Day 1: {v[f.base]} {f.unit}</p>}
+          {f.type === "number" && !f.base && before && <p className="mt-1 text-sm">Last trial: {before}{f.unit ? ` ${f.unit}` : ""}</p>}
         </div>);
     }
   };
 
   return (
-    <article className="relative min-h-svh bg-lightbox text-ink">
+    <article className="relative min-h-svh overflow-x-clip bg-lightbox text-ink">
       <div aria-hidden className="absolute inset-0 bg-[linear-gradient(#0d425418_1px,transparent_1px),linear-gradient(90deg,#0d425418_1px,transparent_1px)] bg-[size:36px_36px]" />
       <div className="relative mx-auto grid max-w-[1240px] gap-8 px-3 pt-[4.6rem] pb-24 sm:px-8 sm:pt-24 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12">
         <aside className="z-20 max-lg:sticky max-lg:top-14 max-lg:-mx-3 max-lg:bg-lightbox max-lg:px-3 max-lg:py-2 sm:max-lg:-mx-8 sm:max-lg:px-8">
@@ -112,7 +147,7 @@ export function ReportView({ id }: { id: string }) {
                 );
               })}
             </ol>
-            <p className="mt-5 text-sm max-lg:sr-only" role="status">{locked ? "Filed" : `${count} of 10 sections started`}<br />{status}</p>
+            <p className="mt-5 text-sm max-lg:sr-only" role="status">{locked ? "Filed" : `${count} of ${sections.length} sections started`}<br />{status}</p>
           </nav>
         </aside>
 
@@ -122,7 +157,7 @@ export function ReportView({ id }: { id: string }) {
               <p className="font-semibold">Laboratory report</p>
               <h1 className="display mt-3 text-[clamp(1.9rem,4.3vw,3.9rem)] leading-[.92]">{x.title}</h1>
               <dl className="mt-6 grid gap-x-8 gap-y-2 sm:grid-cols-2">
-                {[["Experiment", code(x.no)], ["Department", departmentName(x.department)], ["Movement", x.movement], ...(subject ? [["Subject", subject.slice(8)]] : [])].map(([k, val]) => <div key={k}><dt className="text-sm text-ink/70">{k}</dt><dd className="font-semibold">{val}</dd></div>)}
+                {[["Experiment", code(x.no)], ["Division", departmentName(x.department)], ["Movement", x.movement], ...(subject ? [["Subject", subject.slice(8)]] : [])].map(([k, val]) => <div key={k}><dt className="text-sm text-ink/70">{k}</dt><dd className="font-semibold">{val}</dd></div>)}
               </dl>
             </div>
             <Link href={`/experiments/${x.slug}`} className="film relative block min-h-44 overflow-hidden bg-ink" aria-label={`Back to ${x.title}`}>
@@ -134,7 +169,7 @@ export function ReportView({ id }: { id: string }) {
           {justFiled && locked && (
             <div className="border-b-2 border-ink bg-ink p-4 text-synapse sm:p-8" role="status">
               <p className="text-[clamp(1.4rem,2.6vw,2.2rem)] leading-tight font-bold">Filed. That makes {filed.length} documented {filed.length === 1 ? "experiment" : "experiments"}.</p>
-              <div className="mt-4 flex flex-wrap gap-2"><Link href="/subject-file" className="btn btn-light">See your Subject File</Link><PdfButton make={pdf}>Download PDF</PdfButton></div>
+              <div className="mt-4 flex flex-wrap gap-2"><Link href="/subject-files" className="btn btn-light">See your Subject File</Link><PdfButton make={pdf}>Download PDF</PdfButton></div>
             </div>
           )}
 
@@ -147,8 +182,9 @@ export function ReportView({ id }: { id: string }) {
                   <h2 className="flex items-center gap-3 text-2xl font-extrabold tracking-tight [font-stretch:118%]"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] bg-ink text-lg text-white">{s.letter}</span>{s.title}</h2>
                   {s.note && !locked && <p className="mt-3 max-w-[60ch]">{s.note}</p>}
                   {s.id === "objective" && <p className="mt-3 max-w-[60ch] text-lg">{x.objective}</p>}
-                  {s.id === "procedure" && !locked && <div className="mt-5"><Timer onStop={(m) => set("duration")(String(m))} /></div>}
-                  <div className="mt-5 grid gap-x-6 gap-y-6 sm:grid-cols-3">{body}</div>
+                  {s.id === "procedure" && x.protocol && <ol className="mt-3 max-w-[60ch] list-decimal space-y-1.5 pl-5 text-lg">{x.method.map((m) => <li key={m}>{m}</li>)}</ol>}
+                  {s.id === "procedure" && !x.protocol && !locked && <div className="mt-5"><Timer onStop={(m) => set("duration")(String(m))} /></div>}
+                  <div className={`mt-5 grid gap-x-6 gap-y-6 ${s.id === "initial" || s.id === "measurements" ? "measures grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>{body}</div>
                 </section>
               );
             })}
@@ -166,7 +202,7 @@ export function ReportView({ id }: { id: string }) {
               <div className="mt-4 flex flex-wrap gap-2">
                 <button className="btn btn-dark" onClick={() => { lab.file(id); setJustFiled(true); scrollTo({ top: 0 }); }}>File this report</button>
                 <PdfButton className="btn bg-white/70 hover:bg-white" make={pdf}>Download as it stands</PdfButton>
-                <Link href="/subject-file" className="btn bg-white/70 hover:bg-white">Finish later</Link>
+                <Link href="/subject-files" className="btn bg-white/70 hover:bg-white">Finish later</Link>
               </div>
             </>)}
           </footer>

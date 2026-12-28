@@ -119,7 +119,7 @@ export const lab = {
     if (open) return open.id;
     const now = Date.now(), id = newId();
     put({ id, slug: x.slug, no: x.no, title: x.title, status: "draft", createdAt: now, updatedAt: now, filedAt: null,
-      values: { date: day(), initials: state.initials, objective: "", movements: x.movement, ...values } });
+      values: { date: day(), initials: state.initials, objective: "", ...(x.protocol ? {} : { movements: x.movement }), ...values } });
     return id;
   },
   fileNew(x: Experiment, values: Values) {

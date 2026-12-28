@@ -48,9 +48,9 @@ export function Kit() {
                 </motion.div>
               </AnimatePresence>
             </div>
-            {p.id === "film" && <Link href="/archive" className="btn btn-dark w-full">Browse the experiments</Link>}
+            {p.id === "film" && <Link href="/experiments" className="btn btn-dark w-full">Browse the experiments</Link>}
             {p.id === "report" && <PdfButton className="btn btn-dark w-full" make={async () => (await import("@/lib/pdf")).reportPdf(experiments[0], null)}>Download a blank report</PdfButton>}
-            {p.id === "file" && <Link href="/subject-file" className="btn btn-dark w-full">Open your Subject File</Link>}
+            {p.id === "file" && <Link href="/subject-files" className="btn btn-dark w-full">Open your Subject File</Link>}
           </div>
         </div>
       </div>

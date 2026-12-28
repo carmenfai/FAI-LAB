@@ -15,7 +15,7 @@ export function Film({ x, large }: { x: Experiment; large?: boolean }) {
       <span className="relative block aspect-[5/4] overflow-hidden rounded-[3px] bg-signal">
         <img src={src} alt={`X-ray view of the ${x.movement} position`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         <img src={src} alt="" loading="lazy" className="print absolute inset-0 h-full w-full object-cover" />
-        <span className="absolute top-3 left-3 rounded-[2px] bg-[#010101]/80 px-2 py-0.5 font-bold tabular-nums">{code(x.no)}</span>
+        <span className="absolute top-3 left-3 rounded-[2px] bg-[#040506]/80 px-2 py-0.5 font-bold tabular-nums">{code(x.no)}</span>
         {(n > 0 || draft) && <span className="absolute top-3 right-3 rounded-[2px] bg-synapse px-2.5 py-0.5 text-[15px] font-bold text-black">{draft ? "Report open" : `Filed ${n === 1 ? "once" : `${n} times`}`}</span>}
       </span>
       <span className={`mt-3 block font-bold tracking-tight [font-stretch:112%] ${large ? "text-3xl" : "text-xl"}`}>{x.title}</span>
@@ -39,16 +39,16 @@ export function Archive({ id, page }: { id?: string; page?: boolean }) {
   const H = page ? "h1" : "h2";
 
   return (
-    <section id={id} className={`relative z-10 min-h-svh bg-[#010101] pb-28 ${page ? "pt-24 sm:pt-28" : "pt-20 sm:pt-28"}`}>
+    <section id={id} data-solid className={`relative z-10 min-h-svh bg-[#040506] pb-28 ${page ? "pt-24 sm:pt-28" : "pt-20 sm:pt-28"}`}>
       <div className="px-4 sm:px-8">
-        <H className="display steel -ml-[.05em] pb-[.06em] text-[clamp(3rem,13.6vw,15rem)]">Archive</H>
+        <H className="head -ml-[.05em] pb-[.06em] text-[clamp(2.5rem,10.2vw,12rem)]">{page ? "Experiments" : "The archive"}</H>
         <div className="mt-7 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-end">
           <p className="max-w-[44ch] text-lg text-synapse/85">Every experiment pairs one movement with one human quality. Watch the film, run the test, then file the report.</p>
-          <label className="block"><span className="sr-only">Search the archive</span>
+          <label className="block"><span className="sr-only">Search experiments</span>
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search experiments" className="h-12 w-full rounded-[3px] bg-signal px-4 placeholder:text-mist focus:bg-[#1e323b]" /></label>
         </div>
-        <div className="mt-9 flex gap-1 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:[&>*]:shrink-0 sm:flex-wrap" role="group" aria-label="Filter by department">
-          {[{ id: "all", name: "All departments" }, ...departments].map((d) => (
+        <div className="mt-9 flex gap-1 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:[&>*]:shrink-0 sm:flex-wrap" role="group" aria-label="Filter by division">
+          {[{ id: "all", name: "All divisions" }, ...departments].map((d) => (
             <button key={d.id} aria-pressed={dept === d.id} onClick={() => setDept(d.id)} className={`relative min-h-11 px-4 text-[16px] font-semibold transition-colors ${dept === d.id ? "text-black" : "text-mist hover:text-white"}`}>
               {dept === d.id && <motion.span layoutId="dept" className="absolute inset-0 rounded-[3px] bg-synapse" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
               <span className="relative">{d.name}</span>

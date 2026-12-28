@@ -2,7 +2,7 @@
 import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { EvidencePanel } from "./EvidencePanel";
 import { Scale } from "./Scale";
 import { experiments } from "@/content/experiments";
@@ -27,13 +27,12 @@ class Fallback extends Component<{ children: ReactNode; onFail: () => void }, { 
 export function Story() {
   const root = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [, setReady] = useState(false);
   const [active, setActive] = useState(true);
   const [predicted, setPredicted] = useState(8);
   const [actual, setActual] = useState(5);
   const [apply, setApply] = useState("");
   const [saved, setSaved] = useState<string | null>(null);
-  const onReady = useCallback(() => setReady(true), []);
 
   useEffect(() => {
     setMounted(true);
@@ -48,13 +47,13 @@ export function Story() {
     mm.add({ wide: "(min-width: 900px)", narrow: "(max-width: 899px)" }, (ctx) => {
       const wide = !!ctx.conditions?.wide;
       const P = Math.PI;
-      Object.assign(stage, { yaw: P * 0.86, spin: 1, roll: 0, x: wide ? -0.4 : 0, y: wide ? -2.55 : -1.75, z: 0, camZ: wide ? 15 : 19.5, light: 0, letters: 1, xray: 1, sway: 0, evidence: 0 });
+      Object.assign(stage, { yaw: P * 0.86, spin: 1, roll: 0, x: wide ? -0.4 : 0, y: wide ? -2.55 : -1.75, z: 0, camZ: wide ? 15 : 19.5, light: 0, letters: 0, xray: 1, sway: 0, evidence: 0 });
 
       // Each chapter scrubs the shared stage from the previous pose to its own.
       const pose = (el: string, to: Partial<typeof stage>, start = "top bottom", end = "top 15%") =>
         gsap.to(stage, { ...to, ease: "none", immediateRender: false, overwrite: false, scrollTrigger: { trigger: el, start, end, scrub: true } });
 
-      pose("#method", { letters: 0, spin: 0, yaw: P * 0.5, x: wide ? 2.1 : 0.2, y: wide ? -2.6 : -1.5, camZ: wide ? 14 : 19 });
+      pose("#method", { spin: 0, yaw: P * 0.5, x: wide ? 2.1 : 0.2, y: wide ? -2.6 : -1.5, camZ: wide ? 14 : 19 });
       pose("#step-move", { roll: 1, x: wide ? 1.0 : -1.55, y: wide ? -1.7 : -0.7, camZ: wide ? 14.5 : 24 }, "top 80%", "bottom 95%");
       pose("#step-record", { roll: 0.12, yaw: P * 0.8, x: wide ? 1.25 : 0.5, y: -3.2, camZ: wide ? 5.6 : 7.6, xray: 0.55 }, "top bottom", "top 10%");
       pose("#step-compare", { roll: 0, yaw: P * 1.12, x: wide ? 2.4 : 0.2, y: wide ? -2.3 : -1.5, camZ: wide ? 14.5 : 19, xray: 1 }, "top bottom", "top 20%");
@@ -92,33 +91,30 @@ export function Story() {
   const save = () => setSaved(lab.fileNew(roll, { predicted: String(predicted), exertion: String(actual), application: apply.trim(), testing: "Whether I can roll down one vertebra at a time." }));
 
   return (
-    <div ref={root} id="top" className="relative select-none" onPointerDown={down}>
+    <div ref={root} id="top" className="relative select-none" data-solid onPointerDown={down}>
       <div className="sticky top-0 h-svh overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(90%_70%_at_70%_40%,#1d3038_0%,#0a1216_48%,#010101_100%)]" />
-        <div id="bg-hero" className="grain absolute inset-0 bg-[linear-gradient(196deg,#dbeae5_0%,#a9c3c8_16%,#5c828e_38%,#24424d_62%,#0a161b_84%,#010101_100%)]" />
-        <div id="bg-light" className="absolute inset-0 bg-[radial-gradient(80%_80%_at_50%_42%,#dff3fa_0%,#b4dbe9_52%,#7fb3c6_100%)] opacity-0">
+        <div className="absolute inset-0 bg-[radial-gradient(90%_70%_at_70%_40%,#20282c_0%,#0b0f11_48%,#040506_100%)]" />
+        <div id="bg-hero" className="grain absolute inset-0 bg-[linear-gradient(196deg,#dfe8eb_0%,#aebbc0_16%,#66757b_38%,#2b3539_62%,#0c1113_84%,#040506_100%)]" />
+        <div id="bg-light" className="absolute inset-0 bg-[radial-gradient(80%_80%_at_50%_42%,#f0f6f8_0%,#cfe1e8_52%,#9fb8c2_100%)] opacity-0">
           <div className="absolute inset-0 bg-[linear-gradient(#0d425414_1px,transparent_1px),linear-gradient(90deg,#0d425414_1px,transparent_1px)] bg-[size:36px_36px]" />
         </div>
         {mounted && (
           <Fallback onFail={() => setReady(false)}>
-            <Suspense fallback={null}><LabScene active={active} onReady={onReady} /></Suspense>
+            <Suspense fallback={null}><LabScene active={active} /></Suspense>
           </Fallback>
         )}
       </div>
 
       <div className="relative z-10 -mt-[100svh]">
         {/* Opening */}
-        <section className="relative flex h-svh flex-col justify-end px-4 pb-7 sm:px-8 sm:pb-10">
-          <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[56%] bg-[linear-gradient(0deg,#010101_38%,rgba(1,1,1,.8)_62%,transparent)] md:hidden" />
-          <h1 className={ready ? "sr-only" : "display steel absolute inset-x-4 top-[24%] text-center text-[19vw] sm:inset-x-8 sm:text-[17vw]"}>FAI LAB</h1>
+        <section className="relative flex h-svh flex-col justify-between px-4 pt-24 pb-7 sm:px-8 sm:pb-10">
+          <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[56%] bg-[linear-gradient(0deg,#040506_38%,rgba(4,5,6,.8)_62%,transparent)] md:hidden" />
+          <h1 className="head text-[min(21vw,25svh)]">The<br />Lab</h1>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <p className="max-w-[11ch] text-[clamp(2rem,4vw,3.6rem)] leading-[1.02] font-bold tracking-tight [font-stretch:112%]">Build the evidence.</p>
+            <p className="max-w-[16ch] text-[clamp(1.6rem,3vw,2.7rem)] leading-[1.02] font-bold tracking-tight [font-stretch:112%]">Run your first trial in two minutes.</p>
             <div className="max-w-[23rem]">
-              <p className="text-synapse/90">Identity is not declared. It is demonstrated. FAI LAB is where you test, record and study the person you are becoming.</p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <Link href="/archive" className="btn btn-light">Enter the archive</Link>
-                <Link href="/#method" className="btn btn-line">Run a test</Link>
-              </div>
+              <p className="text-synapse/90">One movement, one prediction, one result. Scroll, and the spine moves with you. What you record here becomes real evidence in your Subject File.</p>
+              <div className="mt-5 flex flex-wrap gap-3"><Link href="/lab#method" className="btn btn-light">Begin the trial</Link><Link href="/experiments" className="btn btn-line">See all experiments</Link></div>
             </div>
           </div>
         </section>
@@ -171,7 +167,7 @@ function Step({ id, word, tall, children }: { id: string; word: string; tall?: b
   return (
     <section id={id} className={tall ? "h-[230svh]" : "h-[150svh]"}>
       <div className="sticky top-0 flex h-svh flex-col justify-between px-4 pt-20 pb-8 sm:px-8 sm:pb-12">
-        <h2 data-stretch className="display steel -ml-[.04em] w-max pb-[.06em] text-[clamp(3rem,13.6vw,16rem)]">{word}</h2>
+        <h2 data-stretch className="head -ml-[.04em] w-max pb-[.06em] text-[clamp(3rem,13.6vw,16rem)]">{word}</h2>
         <div className="max-w-[25rem] rounded-md max-md:bg-black/55 max-md:p-5 max-md:backdrop-blur-md md:text-lg">{children}</div>
       </div>
     </section>

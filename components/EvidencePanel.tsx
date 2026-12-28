@@ -48,7 +48,7 @@ export function EvidencePanel() {
                 : paired.length ? `${easier} of ${paired.length} ${paired.length === 1 ? "session was" : "sessions were"} easier than predicted.${shown > own ? " Preview uses sample sessions." : ""}`
                 : "Record a prediction and a result to compare them here."}
             </p>
-            <Link href="/subject-file" className="mt-1 inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4">Open your Subject File</Link>
+            <Link href="/subject-files" className="mt-1 inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4">Open your Subject File</Link>
           </div>
         </div>
       </div>

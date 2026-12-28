@@ -42,8 +42,8 @@ export function Studio() {
   const L = (k: keyof Form, t: string, el: React.ReactNode, wide?: boolean) => <div className={wide ? "sm:col-span-2" : ""}><label htmlFor={`st-${k}`} className="font-medium">{t}</label>{el}</div>;
 
   return (
-    <div className="min-h-svh bg-[#010101] px-4 pt-24 pb-24 sm:px-8">
-      <h1 className="display steel -ml-[.04em] pb-[.06em] text-[clamp(3rem,10vw,10rem)]">Studio</h1>
+    <div className="min-h-svh bg-[#040506] px-4 pt-24 pb-24 sm:px-8">
+      <h1 className="head -ml-[.04em] pb-[.06em] text-[clamp(3rem,10vw,10rem)]">Studio</h1>
       <p className="mt-4 max-w-[56ch] text-lg text-mist">{cloudOn ? "Publish an experiment and it appears in the archive for everyone, with its own page, lab report and PDF." : "Draft an experiment and it appears in your archive with its own page, lab report and PDF. Drafts stay in this browser until the site's database is connected."}</p>
       <div className="mt-12 grid gap-14 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <form onSubmit={save} className="grid content-start gap-x-4 gap-y-6 sm:grid-cols-2">

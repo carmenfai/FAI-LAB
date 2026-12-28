@@ -42,11 +42,11 @@ export function SubjectFile() {
   const chooser = "h-12 rounded-[3px] bg-white/80 px-3 font-semibold text-ink shadow-[inset_0_0_0_1px_rgba(6,22,29,.25)] [color-scheme:light]";
 
   return (
-    <div className="bg-[#010101] pt-14">
-      {demo && <div className="sticky top-14 z-30 flex flex-wrap items-center justify-center gap-x-5 bg-synapse px-4 py-1.5 text-center font-medium text-black"><span>Sample record. These numbers are invented to show how a file fills up.</span><button className="min-h-10 font-bold underline underline-offset-4" onClick={() => { setDemo(false); setLimit(12); }}>Back to my file</button></div>}
+    <div className="bg-[#040506] pt-14">
+      {demo && <div className="sticky top-14 z-30 flex flex-wrap items-center justify-center gap-x-5 bg-synapse px-4 py-1.5 text-center font-medium text-black"><span>Demonstration profile. These numbers are invented to show how a file fills up.</span><button className="min-h-10 font-bold underline underline-offset-4" onClick={() => { setDemo(false); setLimit(12); }}>Back to my file</button></div>}
       <header className="grid items-center gap-x-8 px-4 pt-8 sm:px-8 lg:min-h-[calc(100svh-3.5rem)] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:pt-0">
         <div className="lg:py-12">
-          <h1 className="display steel -ml-[.04em] pb-[.06em] text-[clamp(3rem,14.5vw,11rem)] lg:text-[clamp(5rem,9.3vw,11.5rem)]">Subject<br />File</h1>
+          <h1 className="head -ml-[.04em] pb-[.06em] text-[clamp(2.8rem,13.6vw,10rem)] lg:text-[clamp(4.4rem,8.2vw,10rem)]">Subject<br />Files</h1>
           <p className="mt-4 text-lg text-mist">{demo ? "Personal development archive" : "Your personal development archive"}</p>
           <dl className="mt-8 grid grid-cols-3 gap-4 sm:gap-10">
             {[[pad(s.count), "Experiments completed"], [pad(s.weeks), "Weeks documented"], [pad(s.kept), "Completed as planned"]].map(([n, l]) => (
@@ -57,7 +57,7 @@ export function SubjectFile() {
             <div className="mt-9 flex flex-wrap items-end gap-3">
               <label className="block"><span className="block text-mist">Your initials</span><input value={initials} maxLength={4} onChange={(e) => lab.setInitials(e.target.value.toUpperCase())} className="mt-1.5 h-[52px] w-28 rounded-[3px] bg-signal px-4 text-xl font-bold tracking-wide focus:bg-[#1e323b]" /></label>
               {real.filed.length > 0 && <PdfButton make={async () => (await import("@/lib/pdf")).archivePdf(real.filed, all, subject)}>Download my archive</PdfButton>}
-              <button className="btn btn-line" onClick={() => setDemo(true)}>View a sample file</button>
+              <button className="btn btn-line" onClick={() => setDemo(true)}>View a demonstration profile</button>
             </div>
           )}
         </div>
@@ -74,12 +74,16 @@ export function SubjectFile() {
           <h2 className={title}>No evidence yet, and that is a fair place to start.</h2>
           <p className="mt-4 max-w-[54ch] text-lg">File one report and this page begins to fill: your consistency, your trends and what you found out about yourself.</p>
           <div className="mt-7 flex flex-wrap gap-2">
-            <Link href="/archive" className="btn btn-dark">Choose an experiment</Link>
+            <Link href="/experiments" className="btn btn-dark">Choose an experiment</Link>
             {real.drafts[0] && <Link href={`/reports/${real.drafts[0].id}`} className="btn bg-white/70 hover:bg-white">Resume {real.drafts[0].title}</Link>}
           </div>
         </section>
       ) : filed.length > 0 && (
         <section className="bg-lightbox px-4 py-16 text-ink sm:px-8 sm:py-24">
+          {!demo && real.drafts.length > 0 && (
+            <div className="mb-16"><h2 className={title}>Active experiments</h2>
+              <ul className="mt-4 border-t border-ink/30">{real.drafts.map((r) => <li key={r.id} className="border-b border-ink/30"><Link href={`/reports/${r.id}`} className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 py-3 text-lg font-semibold hover:bg-white/40"><span>{r.title}</span><span className="font-normal">Opened {showDate(r.values.date)}. Resume</span></Link></li>)}</ul></div>
+          )}
           <div className="grid grid-cols-1 gap-x-16 gap-y-16 lg:grid-cols-2">
             <div><h2 className={title}>Consistency</h2><p className="mt-1 mb-5">Every day you filed an experiment, over six months.</p><Calendar days={days} /></div>
             <div><h2 className={title}>What you predicted, what happened</h2>
@@ -94,7 +98,7 @@ export function SubjectFile() {
               {track && m ? <div className="mt-6"><Trend pts={series(filed, track.slug, m.key)} unit={m.unit} name={`${track.title}, ${m.name}`} onPick={demo ? undefined : (id) => go(`/reports/${id}`)} /></div>
                 : <p className="mt-3 max-w-[56ch] text-lg">Repeat an experiment and record the same measurement twice. The line starts there.</p>}
             </div>
-            <div><h2 className={title}>By department</h2>
+            <div><h2 className={title}>By division</h2>
               <ul className="mt-5 space-y-3">{s.byDepartment.map((d) => (
                 <li key={d.id}><span className="flex justify-between font-medium"><span>{d.name}</span><span className="tabular-nums">{d.count}</span></span><span className="mt-1 block h-2.5 bg-ink/12"><span className="block h-full rounded-r-[3px] bg-ink transition-[width] duration-700" style={{ width: `${(d.count / top) * 100}%` }} /></span></li>
               ))}</ul></div>
@@ -116,7 +120,7 @@ export function SubjectFile() {
 
       {history.length > 0 && (
         <section className="px-4 py-20 sm:px-8 sm:py-24">
-          <h2 className={title}>Experiment history</h2>
+          <h2 className={title}>Evidence log</h2>
           <ul className="mt-6 border-t border-slate/60">
             {history.slice(0, limit).map((r: Report) => {
               const x = all.find((e) => e.slug === r.slug);

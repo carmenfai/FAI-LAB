@@ -10,19 +10,19 @@
 
 @theme {
   --color-black: #010101;
-  --color-signal: #162329;
-  --color-slate: #3d616d;
-  --color-mist: #8da9ad;
-  --color-synapse: #dbeae5;
-  --color-lightbox: #b4dbe9;
-  --color-ink: #06161d;
+  --color-signal: #14191b;
+  --color-slate: #46545a;
+  --color-mist: #9aa8ad;
+  --color-synapse: #eaf2f4;
+  --color-lightbox: #cfe1e8;
+  --color-ink: #0a1013;
   --font-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
 }
 
 @layer base {
 :root { color-scheme: dark; --mx: 0.3; --my: 0.3; }
-html { background: #010101; -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
-body { margin: 0; background: #010101; color: var(--color-synapse); font: 400 17px/1.5 var(--font-sans); overflow-x: clip; }
+html { background: #040506; -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+body { margin: 0; background: #040506; color: var(--color-synapse); font: 400 17px/1.5 var(--font-sans); overflow-x: clip; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
@@ -33,7 +33,7 @@ button { cursor: pointer; }
   .display { font-weight: 900; font-stretch: 125%; line-height: 0.86; letter-spacing: -0.035em; text-transform: uppercase; text-wrap: balance; }
   .steel {
     background-image: url("/textures/steel.jpg"),
-      linear-gradient(calc(168deg + var(--mx) * 24deg), #f4fbfb 0%, #9db1b6 22%, #4c626a 40%, #dfeceb 52%, #7f979d 64%, #2f444c 82%, #a9bfc3 100%);
+      linear-gradient(calc(168deg + var(--mx) * 24deg), #fbfeff 0%, #b9c5c9 24%, #6d7b81 42%, #eef5f7 54%, #98a6ab 66%, #465258 84%, #b8c5ca 100%);
     background-blend-mode: overlay;
     background-size: 420px, 100% 100%;
     -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -59,9 +59,20 @@ button { cursor: pointer; }
 
   /* X-ray film: hovering holds it up to the lightbox */
   .film img { transition: opacity .5s; }
-  .film .print { opacity: 0; filter: invert(1) hue-rotate(180deg) brightness(1.08) contrast(1.08); }
+  .film .print { opacity: 0; }
   .film:hover .print, .film:focus-visible .print { opacity: 1; }
   .grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("/textures/grain.jpg"); background-size: 300px; mix-blend-mode: overlay; opacity: .28; }
   .noscroll { overflow: hidden; }
+  /* Editorial headline: extended, medium weight, cold white */
+  .head { font-weight: 560; font-stretch: 125%; line-height: .9; letter-spacing: -.045em; text-transform: uppercase; text-wrap: balance; }
+  .film img, .plate-img { filter: saturate(.45) contrast(1.06); }
+  .film .print { filter: invert(1) hue-rotate(180deg) brightness(1.12) contrast(1.08) saturate(.4); }
+  .measures > * { grid-column: auto; }
+  .measures > .sm\:col-span-full { grid-column: 1 / -1; }
+  .measures > div:not(.sm\:col-span-full) { display: flex; flex-direction: column; justify-content: flex-end; }
+  .under { background-image: linear-gradient(currentColor, currentColor); background-size: 0 1px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size .45s cubic-bezier(.2,.8,.2,1); }
+  a:hover > .under, .under:hover, a:focus-visible > .under { background-size: 100% 1px; }
+  .cursor-on, .cursor-on a, .cursor-on button, .cursor-on [role=tab] { cursor: none !important; }
+  html.lenis { height: auto; } .lenis.lenis-smooth { scroll-behavior: auto !important; } .lenis.lenis-stopped { overflow: clip; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
