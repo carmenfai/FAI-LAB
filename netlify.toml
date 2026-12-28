@@ -1,4 +1,4 @@
-# Tells Netlify how to build the site.
+# Tells Netlify how to build the site. Every upload to GitHub starts a new deploy.
 [build]
   command = "npm run build"
   publish = ".next"
