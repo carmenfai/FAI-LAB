@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Nav } from "./Nav";
+import { QuickLog } from "./QuickLog";
 import { World } from "./World";
 import { startCloud } from "@/lib/cloud";
 import { usePath } from "@/lib/nav";
@@ -76,9 +77,10 @@ export function Shell({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only z-[70] bg-white p-3 text-black focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
       <World />
       <Nav />
+      <QuickLog />
       <main id="main" className="relative z-20">{children}</main>
       {/* Between pages, the shutter lifts */}
-      {(moved || first.current === "") && <motion.div key={path} aria-hidden initial={{ clipPath: "inset(0 0 0% 0)" }} animate={{ clipPath: "inset(0 0 100% 0)" }} transition={{ duration: 0.75, ease: [0.75, 0, 0.18, 1] }} className="pointer-events-none fixed inset-0 z-30 border-b border-white/70 bg-[#0d1113]" />}
+      {(moved || first.current === "") && <motion.div key={path} aria-hidden initial={{ clipPath: "inset(0 0 0% 0)" }} animate={{ clipPath: "inset(0 0 100% 0)" }} transition={{ duration: 0.75, ease: [0.75, 0, 0.18, 1] }} className="pointer-events-none fixed inset-0 z-30 border-b-2 border-white bg-[linear-gradient(180deg,#eef7f8,#a8c9d2)]" />}
       <Cursor />
       {loaded && !storage && <p role="alert" className="fixed inset-x-0 bottom-0 z-50 bg-synapse px-4 py-3 text-center font-medium text-black">This browser is blocking storage, so reports will be lost when you leave. Download a PDF to keep one.</p>}
     </MotionConfig>

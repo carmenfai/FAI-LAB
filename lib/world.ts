@@ -2,7 +2,7 @@
 /** Shared state for the research chamber. Pages write poses; the render loop eases toward them. */
 export const rest = {
   yaw: 0.45, spin: 1, camX: 0, camY: 0.1, camZ: 5, look: -0.13,
-  contour: 0.12, scan: 1, cut: 2, ghost: 0, rings: 0, glass: 1, letters: 1, hall: 1, dim: 1, marks: 0,
+  contour: 0.12, scan: 1, cut: 2, ghost: 0, rings: 0, glass: 1, letters: 0, hall: 0, dim: 1, marks: 0,
 };
 export type Pose = typeof rest;
 export const world: Pose = { ...rest };

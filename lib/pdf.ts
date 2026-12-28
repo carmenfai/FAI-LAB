@@ -120,15 +120,37 @@ export async function reportPdf(x: Experiment, r: Report | null, subject = "") {
   await write(d, x, r, subject); foot(d);
   return saveFile(`FAI-LAB-${code(x.no)}-${r ? r.values.date || "report" : "blank-report"}.pdf`, d.output("blob"));
 }
-export async function archivePdf(filed: Report[], catalog: Experiment[], subject = "") {
+/** The running log: every data point, grouped by day. */
+function writeLog(d: Doc, logs: Report[], subject: string) {
+  let y = M;
+  const font = (f: string, size: number, color = INK) => { d.setFont(f, "normal"); d.setFontSize(size); d.setTextColor(color); };
+  const head = (first: boolean) => { font("black", first ? 30 : 11); d.text("DATA LOG", M, y + (first ? 24 : 6)); font("regular", 9.5, MUTE); d.text([subject, `${logs.length} data ${logs.length === 1 ? "point" : "points"}`].filter(Boolean).join(", "), W - M, y + (first ? 24 : 6), { align: "right" }); d.setDrawColor(INK); d.setLineWidth(1); d.line(M, y + (first ? 36 : 14), W - M, y + (first ? 36 : 14)); y += first ? 62 : 38; };
+  head(true);
+  const list = [...logs].sort((a, b) => stamp(a) - stamp(b)); let last = "";
+  list.forEach((l) => {
+    const v = l.values, what = d.setFont("bold", "normal").setFontSize(11.5).splitTextToSize(clean(v.what ?? ""), 306) as string[], note = v.note ? (d.setFont("regular", "normal").setFontSize(10).splitTextToSize(clean(v.note), 306) as string[]) : [];
+    const h = what.length * 14 + note.length * 13 + 14, fresh = v.date !== last;
+    if (y + h + (fresh ? 30 : 0) > H - 60) { d.addPage(); y = M; head(false); }
+    if (fresh) { last = v.date; d.setFillColor(ICE); d.rect(M, y - 12, W - M * 2, 19, "F"); font("bold", 10); d.text(longDate(v.date), M + 8, y + 1); y += 25; }
+    font("regular", 9.5, MUTE); d.text(clean([v.time, v.type].filter(Boolean).join("  ")), M + 8, y); font("bold", 11.5); d.text(what, M + 134, y); font("black", 12); if (v.amount) d.text(clean(`${v.amount} ${v.unit ?? ""}`.trim()), W - M - 8, y, { align: "right" });
+    y += what.length * 14; if (v.predicted && v.exertion) { font("regular", 9, MUTE); d.text(`Predicted ${v.predicted}, actual ${v.exertion}`, W - M - 8, y, { align: "right" }); }
+    if (note.length) { font("regular", 10); d.text(note, M + 134, y); y += note.length * 13; } y += 6; d.setDrawColor(RULE); d.setLineWidth(0.6); d.line(M + 134, y - 4, W - M, y - 4); y += 11;
+  });
+}
+export async function logPdf(logs: Report[], subject = "") {
+  const d = await open(); writeLog(d, logs, subject); foot(d);
+  return saveFile(`FAI-LAB-data-log-${logs[0]?.values.date ?? "blank"}.pdf`, d.output("blob"));
+}
+export async function archivePdf(filed: Report[], catalog: Experiment[], subject = "", logs: Report[] = []) {
   const d = await open();
   const list = [...filed].sort((a, b) => stamp(a) - stamp(b));
   d.setFillColor(INK); d.rect(0, 0, W, H, "F");
   d.setFont("black", "normal"); d.setTextColor("#ffffff"); d.setFontSize(52); d.text("SUBJECT", M, 120); d.text("FILE", M, 168);
   d.setFont("regular", "normal"); d.setFontSize(13); d.setTextColor("#b4dbe9");
-  d.text([subject || "Personal archive", `${list.length} documented ${list.length === 1 ? "experiment" : "experiments"}`], M, 206, { lineHeightFactor: 1.5 });
+  d.text([subject || "Personal archive", `${list.length} documented ${list.length === 1 ? "experiment" : "experiments"}`, ...(logs.length ? [`${logs.length} logged data ${logs.length === 1 ? "point" : "points"}`] : [])], M, 206, { lineHeightFactor: 1.5 });
   d.setFont("bold", "normal"); d.setTextColor("#ffffff"); d.setFontSize(15); d.text(["Identity is not declared.", "It is demonstrated."], M, H - 90, { lineHeightFactor: 1.35 });
   for (const r of list) { const x = catalog.find((c) => c.slug === r.slug); if (!x) continue; d.addPage(); await write(d, x, r, subject); }
+  if (logs.length) { d.addPage(); writeLog(d, logs, subject); }
   foot(d, 2);
   return saveFile(`FAI-LAB-${name("subject file")}.pdf`, d.output("blob"));
 }

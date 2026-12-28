@@ -8,7 +8,7 @@ import { asset, isPreview, lab, num, showDate, useCatalog, useLab, useReports } 
 
 export function Missing({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="grid min-h-svh content-center bg-[#040506] px-4 sm:px-8">
+    <section className="grid min-h-svh content-center bg-[#010101] px-4 sm:px-8">
       <h1 className="text-[clamp(2rem,5vw,4rem)] leading-none font-black tracking-tight [font-stretch:125%]">{title}</h1>
       <p className="mt-5 max-w-[48ch] text-lg text-mist">{children}</p>
       <p className="mt-7"><Link href="/experiments" className="btn btn-light">Go to the archive</Link></p>
@@ -22,7 +22,7 @@ export function ExperimentView({ slug }: { slug: string }) {
   const { filed, drafts } = useReports();
   const go = useGo();
   const x = all.find((e) => e.slug === slug);
-  if (!x) return loaded ? <Missing title="Experiment not found">It may have been renamed or removed from the archive.</Missing> : <div className="min-h-svh bg-[#040506]" />;
+  if (!x) return loaded ? <Missing title="Experiment not found">It may have been renamed or removed from the archive.</Missing> : <div className="min-h-svh bg-[#010101]" />;
   const past = filed.filter((r) => r.slug === slug).reverse(), draft = drafts.find((r) => r.slug === slug);
   const related = [...all.filter((e) => e.slug !== slug && e.department === x.department), ...all.filter((e) => e.slug !== slug && e.department !== x.department && e.principle === x.principle), ...all.filter((e) => e.slug !== slug)].filter((e, i, a) => a.indexOf(e) === i).slice(0, 3);
   const begin = () => go(`/reports/${lab.begin(x)}`);
@@ -30,7 +30,7 @@ export function ExperimentView({ slug }: { slug: string }) {
   const h = "text-xl font-bold [font-stretch:112%]";
 
   return (
-    <article className="bg-[#040506] pt-20 pb-24 sm:pt-24">
+    <article className="bg-[#010101] pt-20 pb-24 sm:pt-24">
       <header className="px-4 sm:px-8">
         <p className="text-lg font-semibold tabular-nums">Experiment {code(x.no)}</p>
         <h1 className="head -ml-[.04em] mt-2 pb-[.06em] text-[clamp(2.3rem,8.6vw,9.4rem)]">{x.title}</h1>
@@ -41,7 +41,7 @@ export function ExperimentView({ slug }: { slug: string }) {
             <iframe className="absolute inset-0 h-full w-full" src={`https://www.youtube-nocookie.com/embed/${x.youtubeId}`} title={`${x.title}: ${x.movement}`} allow="accelerometer; encrypted-media; fullscreen; gyroscope; picture-in-picture" allowFullScreen loading="lazy" />
           ) : (<>
             <img src={asset(`plates/${x.plate}.jpg`)} alt={`X-ray view of the ${x.movement} position`} className="absolute inset-0 h-full w-full object-cover" />
-            <p className="absolute bottom-3 left-3 rounded-[3px] bg-[#040506]/80 px-3 py-2 sm:bottom-5 sm:left-5">{x.youtubeId ? "The film plays here on the live site" : "Film coming soon. You can run this experiment from the method below."}</p>
+            <p className="absolute bottom-3 left-3 rounded-[3px] bg-[#010101]/80 px-3 py-2 sm:bottom-5 sm:left-5">{x.youtubeId ? "The film plays here on the live site" : "Film coming soon. You can run this experiment from the method below."}</p>
           </>)}
         </div>
         {x.youtubeId && <a href={`https://www.youtube.com/watch?v=${x.youtubeId}`} target="_blank" rel="noopener" className="ml-4 inline-flex min-h-11 items-center underline underline-offset-4 sm:ml-0">Watch on YouTube</a>}

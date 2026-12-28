@@ -128,7 +128,7 @@ export function ReportView({ id }: { id: string }) {
   };
 
   return (
-    <article className="relative min-h-svh overflow-x-clip bg-lightbox text-ink">
+    <article data-tone="light" className="relative min-h-svh overflow-x-clip bg-lightbox text-ink">
       <div aria-hidden className="absolute inset-0 bg-[linear-gradient(#0d425418_1px,transparent_1px),linear-gradient(90deg,#0d425418_1px,transparent_1px)] bg-[size:36px_36px]" />
       <div className="relative mx-auto grid max-w-[1240px] gap-8 px-3 pt-[4.6rem] pb-24 sm:px-8 sm:pt-24 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12">
         <aside className="z-20 max-lg:sticky max-lg:top-14 max-lg:-mx-3 max-lg:bg-lightbox max-lg:px-3 max-lg:py-2 sm:max-lg:-mx-8 sm:max-lg:px-8">

@@ -14,6 +14,7 @@ export type Report = {
   updatedAt: number;
   filedAt: number | null;
   deleted?: boolean;
+  kind?: "log"; // a quick data point rather than a full report
 };
 export type Account = { email: string; subjectNo: number | null; admin: boolean } | null;
 type State = {
@@ -87,13 +88,19 @@ export function useCatalog() {
 export function useReports() {
   const { reports } = useLab();
   return useMemo(() => {
-    const all = Object.values(reports).filter((r) => !r.deleted);
+    const all = Object.values(reports).filter((r) => !r.deleted && r.kind !== "log");
     return {
       all: all.sort((a, b) => b.updatedAt - a.updatedAt),
       filed: all.filter((r) => r.status === "filed").sort((a, b) => stamp(a) - stamp(b)),
       drafts: all.filter((r) => r.status === "draft"),
     };
   }, [reports]);
+}
+
+/** Quick data points, newest first. */
+export function useLogs() {
+  const { reports } = useLab();
+  return useMemo(() => Object.values(reports).filter((r) => r.kind === "log" && !r.deleted).sort((a, b) => stamp(b) - stamp(a)), [reports]);
 }
 
 export function day(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
@@ -126,6 +133,12 @@ export const lab = {
     boot();
     const now = Date.now(), id = newId();
     put({ id, slug: x.slug, no: x.no, title: x.title, status: "filed", createdAt: now, updatedAt: now, filedAt: now, values: { date: day(), initials: state.initials, movements: x.movement, ...values } });
+    return id;
+  },
+  log(values: Values) {
+    boot();
+    const now = Date.now(), id = newId();
+    put({ id, slug: "", no: 0, title: values.what, status: "filed", kind: "log", createdAt: now, updatedAt: now, filedAt: now, values: { date: day(), ...values } });
     return id;
   },
   set(id: string, key: string, value: string) {

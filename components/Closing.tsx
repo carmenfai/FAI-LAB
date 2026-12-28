@@ -3,7 +3,7 @@ import { Link } from "@/lib/nav";
 
 export function Closing() {
   return (
-    <section className="plate relative z-10 flex min-h-svh flex-col justify-between px-4 pt-24 pb-6 text-ink sm:px-8 sm:pt-32">
+    <section data-tone="light" className="plate relative z-10 flex min-h-svh flex-col justify-between px-4 pt-24 pb-6 text-ink sm:px-8 sm:pt-32">
       <h2 className="display pressed text-[clamp(2.7rem,12vw,13.6rem)] leading-[.92]">Build the evidence</h2>
       <div className="mt-14 grid gap-10 text-white md:grid-cols-2 md:gap-16">
         <p className="max-w-[20ch] text-[clamp(1.6rem,3vw,2.7rem)] leading-[1.08] font-bold tracking-tight [font-stretch:112%]">You are both the experiment and the evidence.</p>

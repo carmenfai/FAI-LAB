@@ -49,7 +49,7 @@ export function Community() {
   const begin = () => { const x = all.find((e) => e.slug === "foundation"); if (!x) return; const id = lab.begin(x); if (pledge.trim()) lab.set(id, "testing", `For seven days I will ${pledge.trim()}`); go(`/reports/${id}`); };
   const field = "mt-1.5 h-[52px] w-full rounded-[3px] bg-white/10 px-4 text-lg placeholder:text-mist focus:bg-white/15";
   return (
-    <div className="relative z-10 bg-[#040506]">
+    <div className="relative z-10 bg-[#010101]">
       <header className="grid items-center gap-8 px-4 pt-24 pb-16 sm:px-8 lg:min-h-svh lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div>
           <h1 className="head text-[clamp(2.9rem,8.4vw,9.4rem)]">The Lab<br />Rats</h1>
@@ -66,11 +66,11 @@ export function Community() {
           {up && <Suspense fallback={null}><KitScene spin={spin} active={active} badge={{ name: name.trim() || initials || "Lab Rat", line: "Lab Rat, class of 2026" }} /></Suspense>}
         </div>
       </header>
-      <section className="bg-[#e9eff1] px-4 py-20 text-ink sm:px-8 sm:py-32">
+      <section data-tone="light" className="bg-paper px-4 py-20 text-ink sm:px-8 sm:py-32">
         <h2 className="head text-[clamp(2rem,6.4vw,7rem)]">House rules</h2>
         <ul className="mt-12 border-b border-ink/40">{[["Report honestly", "A missed day is data. Log it."], ["Compare with yourself", "Your baseline is the only one that applies to you."], ["Respect the anomaly", "Rest, injury and hard weeks belong in the record."], ["Leave worth out of it", "We measure behavior. We do not measure people."]].map(([a, b]) => <li key={a} className="grid gap-x-8 gap-y-1 border-t border-ink/40 py-5 md:grid-cols-2 md:items-baseline"><span className="text-[clamp(1.4rem,2.8vw,2.6rem)] leading-tight font-semibold tracking-[-.02em] [font-stretch:110%]">{a}</span><span className="text-lg">{b}</span></li>)}</ul>
       </section>
-      <section className="plate px-4 py-20 text-ink sm:px-8 sm:py-32">
+      <section data-tone="light" className="plate px-4 py-20 text-ink sm:px-8 sm:py-32">
         <h2 className="display pressed max-w-[12ch] text-[clamp(2.2rem,7.6vw,8.6rem)] leading-[.93]">Join the next group trial</h2>
         <form onSubmit={join} noValidate className="mt-10 max-w-[34rem] text-white"><label htmlFor="rat-email" className="text-lg font-medium">We will email you when a group experiment opens, and not otherwise.</label>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row"><input id="rat-email" type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setMsg(""); }} placeholder="name@example.com" className="h-[52px] min-w-0 flex-1 rounded-[3px] bg-white/85 px-4 text-ink placeholder:text-ink/55" /><button disabled={busy} className="btn btn-dark">{busy ? "Sending" : "Join the Lab Rats"}</button></div>

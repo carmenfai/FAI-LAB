@@ -2,12 +2,14 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Account } from "./Account";
 import { Calendar, Paired, Trend } from "./Charts";
+import { LightTable } from "./LightTable";
 import { PdfButton } from "./PdfButton";
+import { openLog } from "./QuickLog";
 import { code } from "@/content/experiments";
 import { Link, useGo } from "@/lib/nav";
 import { sampleRecord } from "@/lib/sample";
 import { findings, metrics, midnight, series, summary, type Metric } from "@/lib/stats";
-import { lab, num, showDate, stamp, useCatalog, useLab, useReports, type Report } from "@/lib/store";
+import { lab, num, showDate, stamp, useCatalog, useLab, useLogs, useReports, type Report } from "@/lib/store";
 
 const KitScene = lazy(() => import("./scene/KitScene"));
 const pad = (n: number) => String(n).padStart(3, "0");
@@ -31,6 +33,9 @@ export function SubjectFile() {
   const track = tracks.find((t) => t.slug === slug) ?? tracks[0];
   const m = track && (track.keys.find((k) => k.key === metric) ?? track.keys[0]);
 
+  const logs = useLogs();
+  const [logLimit, setLogLimit] = useState(10);
+  const evidence = useMemo(() => [...filed.map((r) => ({ id: r.id, plate: all.find((x) => x.slug === r.slug)?.plate ?? "roll-down", code: showDate(r.values.date).replace(/, \d+$/, ""), title: r.title.replace(/^The /, ""), note: r.values.learned || r.values.notice || "", t: stamp(r) })), ...(demo ? [] : logs).map((l) => ({ id: l.id, code: showDate(l.values.date).replace(/, \d+$/, ""), title: l.values.what, note: [l.values.amount && `${l.values.amount} ${l.values.unit ?? ""}`, l.values.note].filter(Boolean).join(". "), t: stamp(l) }))].sort((a, b) => b.t - a.t).slice(0, 14), [filed, logs, all, demo]);
   const [limit, setLimit] = useState(12);
   const [ask, setAsk] = useState("");
   const spin = useRef(0), last = useRef<number | null>(null), box = useRef<HTMLDivElement>(null);
@@ -42,7 +47,7 @@ export function SubjectFile() {
   const chooser = "h-12 rounded-[3px] bg-white/80 px-3 font-semibold text-ink shadow-[inset_0_0_0_1px_rgba(6,22,29,.25)] [color-scheme:light]";
 
   return (
-    <div className="bg-[#040506] pt-14">
+    <div className="bg-[#010101] pt-14">
       {demo && <div className="sticky top-14 z-30 flex flex-wrap items-center justify-center gap-x-5 bg-synapse px-4 py-1.5 text-center font-medium text-black"><span>Demonstration profile. These numbers are invented to show how a file fills up.</span><button className="min-h-10 font-bold underline underline-offset-4" onClick={() => { setDemo(false); setLimit(12); }}>Back to my file</button></div>}
       <header className="grid items-center gap-x-8 px-4 pt-8 sm:px-8 lg:min-h-[calc(100svh-3.5rem)] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:pt-0">
         <div className="lg:py-12">
@@ -56,7 +61,7 @@ export function SubjectFile() {
           {!demo && (
             <div className="mt-9 flex flex-wrap items-end gap-3">
               <label className="block"><span className="block text-mist">Your initials</span><input value={initials} maxLength={4} onChange={(e) => lab.setInitials(e.target.value.toUpperCase())} className="mt-1.5 h-[52px] w-28 rounded-[3px] bg-signal px-4 text-xl font-bold tracking-wide focus:bg-[#1e323b]" /></label>
-              {real.filed.length > 0 && <PdfButton make={async () => (await import("@/lib/pdf")).archivePdf(real.filed, all, subject)}>Download my archive</PdfButton>}
+              {real.filed.length + logs.length > 0 && <PdfButton make={async () => (await import("@/lib/pdf")).archivePdf(real.filed, all, subject, logs)}>Download my archive</PdfButton>}
               <button className="btn btn-line" onClick={() => setDemo(true)}>View a demonstration profile</button>
             </div>
           )}
@@ -69,9 +74,22 @@ export function SubjectFile() {
         </div>
       </header>
 
+      {evidence.length > 0 && (
+        <section aria-label="Your evidence"><LightTable sheets={evidence} onOpen={(id) => { if (!demo && filed.some((r) => r.id === id)) go(`/reports/${id}`); }} className="h-[88svh] min-h-[560px]"><h2 className="head pointer-events-none absolute top-16 left-4 text-[clamp(1.9rem,5vw,5rem)] sm:left-8">Your evidence</h2></LightTable></section>
+      )}
+      {!demo && (
+        <section className="bg-[#010101] px-4 py-20 sm:px-8 sm:py-24">
+          <div className="flex flex-wrap items-end justify-between gap-4"><h2 className={title}>Data log</h2><div className="flex flex-wrap gap-2"><button className="btn btn-light" onClick={openLog}>Log a data point</button>{logs.length > 0 && <PdfButton make={async () => (await import("@/lib/pdf")).logPdf(logs, subject)}>Download the log</PdfButton>}</div></div>
+          {logs.length === 0 ? <p className="mt-4 max-w-[50ch] text-lg text-mist">Workouts, promises kept, measurements, observations. Each one lands here, and on your light table.</p> : (
+            <ul className="mt-6 border-t border-slate/60">{logs.slice(0, logLimit).map((l) => (
+              <li key={l.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-5 gap-y-1 border-b border-slate/60 py-3.5 md:grid-cols-[8rem_9rem_minmax(0,1fr)_auto_auto]"><span className="text-mist max-md:order-3">{showDate(l.values.date)}</span><span className="text-mist max-md:hidden">{l.values.type}</span><span className="min-w-0 text-lg font-semibold break-words max-md:order-1">{l.values.what}{l.values.note && <span className="block text-base font-normal text-mist">{l.values.note}</span>}</span><span className="text-xl font-black tabular-nums [font-stretch:115%] max-md:order-2">{l.values.amount} {l.values.amount && l.values.unit}</span>
+                <span className="max-md:order-4 max-md:justify-self-end">{ask === l.id ? <span className="flex"><button className="min-h-11 px-2 font-bold underline" onClick={() => { lab.remove(l.id); setAsk(""); }}>Delete</button><button className="min-h-11 px-2 underline" onClick={() => setAsk("")}>Keep</button></span> : <button className="min-h-11 px-2 text-mist underline underline-offset-4" onClick={() => setAsk(l.id)}>Delete</button>}</span></li>))}</ul>)}
+          {logs.length > logLimit && <button className="btn btn-line mt-6" onClick={() => setLogLimit(logLimit + 30)}>Show more</button>}
+        </section>
+      )}
       {loaded && filed.length === 0 ? (
-        <section className="bg-lightbox px-4 py-20 text-ink sm:px-8 sm:py-28">
-          <h2 className={title}>No evidence yet, and that is a fair place to start.</h2>
+        <section data-tone="light" className="bg-lightbox px-4 py-20 text-ink sm:px-8 sm:py-28">
+          <h2 className={title}>No experiments filed yet, and that is a fair place to start.</h2>
           <p className="mt-4 max-w-[54ch] text-lg">File one report and this page begins to fill: your consistency, your trends and what you found out about yourself.</p>
           <div className="mt-7 flex flex-wrap gap-2">
             <Link href="/experiments" className="btn btn-dark">Choose an experiment</Link>
@@ -79,7 +97,7 @@ export function SubjectFile() {
           </div>
         </section>
       ) : filed.length > 0 && (
-        <section className="bg-lightbox px-4 py-16 text-ink sm:px-8 sm:py-24">
+        <section data-tone="light" className="bg-lightbox px-4 py-16 text-ink sm:px-8 sm:py-24">
           {!demo && real.drafts.length > 0 && (
             <div className="mb-16"><h2 className={title}>Active experiments</h2>
               <ul className="mt-4 border-t border-ink/30">{real.drafts.map((r) => <li key={r.id} className="border-b border-ink/30"><Link href={`/reports/${r.id}`} className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 py-3 text-lg font-semibold hover:bg-white/40"><span>{r.title}</span><span className="font-normal">Opened {showDate(r.values.date)}. Resume</span></Link></li>)}</ul></div>
@@ -112,7 +130,7 @@ export function SubjectFile() {
       )}
 
       {filed.length > 0 && (
-        <section className="plate px-4 py-20 text-ink sm:px-8 sm:py-28">
+        <section data-tone="light" className="plate px-4 py-20 text-ink sm:px-8 sm:py-28">
           <p className="display pressed max-w-[16ch] text-[clamp(2rem,6.6vw,7.4rem)] leading-[.94]">{filed.length} {filed.length === 1 ? "experiment" : "experiments"}. {filed.length} {filed.length === 1 ? "time" : "times"} you showed up.</p>
           <p className="mt-8 max-w-[44ch] text-xl font-medium text-white">The evidence is accumulating. It describes what you did and what you can build. It says nothing about your worth, which was never in question.</p>
         </section>

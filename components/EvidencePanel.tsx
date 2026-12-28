@@ -24,7 +24,7 @@ export function EvidencePanel() {
   const t = shown / 24;
 
   return (
-    <section id="evidence" className="relative min-h-[170svh] text-ink">
+    <section id="evidence" data-tone="light" className="relative min-h-[170svh] text-ink">
       <div className="sticky top-0 grid min-h-svh grid-rows-[auto_1fr_auto] gap-6 px-4 pt-20 pb-3 sm:px-8 sm:pb-10">
         {/* As entries build up, the doubt loses focus and the evidence sharpens. */}
         <h2 className="display grid text-[clamp(2.3rem,6vw,7.4rem)] leading-[.88] md:grid-cols-2 md:gap-x-[14vw]">

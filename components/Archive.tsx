@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useMemo, useState } from "react";
 import { departments } from "@/content/departments";
 import { code, type Experiment } from "@/content/experiments";
-import { Link } from "@/lib/nav";
+import { LightTable } from "./LightTable";
+import { Link, useGo } from "@/lib/nav";
 import { asset, useCatalog, useReports } from "@/lib/store";
 
 export function Film({ x, large }: { x: Experiment; large?: boolean }) {
@@ -15,7 +16,7 @@ export function Film({ x, large }: { x: Experiment; large?: boolean }) {
       <span className="relative block aspect-[5/4] overflow-hidden rounded-[3px] bg-signal">
         <img src={src} alt={`X-ray view of the ${x.movement} position`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         <img src={src} alt="" loading="lazy" className="print absolute inset-0 h-full w-full object-cover" />
-        <span className="absolute top-3 left-3 rounded-[2px] bg-[#040506]/80 px-2 py-0.5 font-bold tabular-nums">{code(x.no)}</span>
+        <span className="absolute top-3 left-3 rounded-[2px] bg-[#010101]/80 px-2 py-0.5 font-bold tabular-nums">{code(x.no)}</span>
         {(n > 0 || draft) && <span className="absolute top-3 right-3 rounded-[2px] bg-synapse px-2.5 py-0.5 text-[15px] font-bold text-black">{draft ? "Report open" : `Filed ${n === 1 ? "once" : `${n} times`}`}</span>}
       </span>
       <span className={`mt-3 block font-bold tracking-tight [font-stretch:112%] ${large ? "text-3xl" : "text-xl"}`}>{x.title}</span>
@@ -36,12 +37,24 @@ export function Archive({ id, page }: { id?: string; page?: boolean }) {
   const narrowed = dept !== "all" || !!principle || !!words;
   const shown = departments.filter((d) => (dept === "all" || d.id === dept) && (!narrowed || list.some((x) => x.department === d.id)));
   const principles = [...new Set(all.map((x) => x.principle))];
-  const H = page ? "h1" : "h2";
+  const H = "h2" as const;
+  const go = useGo();
+  const sheets = useMemo(() => all.map((x) => ({ id: x.slug, plate: x.plate, code: code(x.no), title: x.title.replace(/^The /, ""), note: x.movement, dim: !list.includes(x) })), [all, list]);
+  const pills = ([{ id: "all", name: "All" }, ...departments]);
 
   return (
-    <section id={id} data-solid className={`relative z-10 min-h-svh bg-[#040506] pb-28 ${page ? "pt-24 sm:pt-28" : "pt-20 sm:pt-28"}`}>
+    <>
+    {page && (
+      <section className="relative z-10">
+        <LightTable sheets={sheets} onOpen={(slug) => go(`/experiments/${slug}`)} className="h-[92svh] min-h-[600px]">
+          <h1 className="head pointer-events-none absolute top-16 left-4 text-[clamp(2.2rem,6.6vw,7rem)] sm:left-8">Experiments</h1>
+          <div className="absolute inset-x-0 bottom-4 flex gap-1 overflow-x-auto px-4 sm:px-8" role="group" aria-label="Filter films by division">{pills.map((d) => <button key={d.id} aria-pressed={dept === d.id} onClick={() => setDept(d.id)} className={`min-h-11 shrink-0 rounded-[3px] px-4 font-semibold backdrop-blur-md transition-colors ${dept === d.id ? "bg-ink text-white" : "bg-white/60 hover:bg-white"}`}>{d.name}</button>)}</div>
+        </LightTable>
+      </section>
+    )}
+    <section id={id} data-solid className={`relative z-10 min-h-svh bg-[#010101] pb-28 ${page ? "pt-24 sm:pt-28" : "pt-20 sm:pt-28"}`}>
       <div className="px-4 sm:px-8">
-        <H className="head -ml-[.05em] pb-[.06em] text-[clamp(2.5rem,10.2vw,12rem)]">{page ? "Experiments" : "The archive"}</H>
+        <H className="head -ml-[.05em] pb-[.06em] text-[clamp(2.5rem,10.2vw,12rem)]">The full list</H>
         <div className="mt-7 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-end">
           <p className="max-w-[44ch] text-lg text-synapse/85">Every experiment pairs one movement with one human quality. Watch the film, run the test, then file the report.</p>
           <label className="block"><span className="sr-only">Search experiments</span>
@@ -94,5 +107,6 @@ export function Archive({ id, page }: { id?: string; page?: boolean }) {
         </div>
       )}
     </section>
+    </>
   );
 }

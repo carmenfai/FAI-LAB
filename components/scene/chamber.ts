@@ -59,12 +59,12 @@ export const floorMaterial = () => new THREE.ShaderMaterial({
 export const lensMaterial = () => new THREE.ShaderMaterial({
   depthTest: false, depthWrite: false, toneMapped: true,
   uniforms: {
-    tScene: { value: null }, tGlow: { value: null }, uGlass: { value: 1 }, uTime: { value: 0 }, uDim: { value: 1 }, uGlow: { value: 1 },
+    tScene: { value: null }, tGlow: { value: null }, uGlass: { value: 1 }, uTime: { value: 0 }, uDim: { value: 1 }, uGlow: { value: 1 }, uNeg: { value: 1 },
     uInv: { value: new THREE.Matrix4() }, uWorld: { value: new THREE.Matrix4() }, uViewProj: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uLight: { value: new THREE.Vector2() },
     uCyl: { value: new THREE.Vector4(CHAMBER.r, CHAMBER.base, CHAMBER.top, CHAMBER.floor) }, uAspect: { value: 1 },
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
-  fragmentShader: `uniform sampler2D tScene, tGlow; uniform float uGlass, uTime, uDim, uGlow, uAspect; uniform mat4 uInv, uWorld, uViewProj; uniform vec3 uEye; uniform vec2 uLight; uniform vec4 uCyl; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tScene, tGlow; uniform float uGlass, uTime, uDim, uGlow, uAspect, uNeg; uniform mat4 uInv, uWorld, uViewProj; uniform vec3 uEye; uniform vec2 uLight; uniform vec4 uCyl; varying vec2 vUv;
     float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     float strip(float a, float c, float w){ float d = abs(atan(sin(a - c), cos(a - c))); return smoothstep(w, w * .55, d); }
     float studio(vec3 r){ float a = atan(r.x, r.z) + uLight.x * .35; float v = smoothstep(-.75, -.2, r.y) * smoothstep(1., .5, r.y + uLight.y * .1);
@@ -102,6 +102,8 @@ export const lensMaterial = () => new THREE.ShaderMaterial({
       gl_FragColor = vec4(col, 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
+      vec3 pos = vec3(.935,.968,.972) - gl_FragColor.rgb * vec3(.95,.84,.80); pos -= dot(e, e) * vec3(.26,.18,.16);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, clamp(pos, 0., 1.), uNeg);
       gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 431.) - .5) * .034;
     }`,
 });

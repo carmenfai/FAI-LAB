@@ -10,12 +10,13 @@
 
 @theme {
   --color-black: #010101;
-  --color-signal: #14191b;
-  --color-slate: #46545a;
-  --color-mist: #9aa8ad;
-  --color-synapse: #eaf2f4;
-  --color-lightbox: #cfe1e8;
-  --color-ink: #0a1013;
+  --color-signal: #162329;
+  --color-slate: #3d616d;
+  --color-mist: #8da9ad;
+  --color-synapse: #dbeae5;
+  --color-lightbox: #b4dbe9;
+  --color-ink: #06161d;
+  --color-paper: #ecf4f5;
   --font-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -33,7 +34,7 @@ button { cursor: pointer; }
   .display { font-weight: 900; font-stretch: 125%; line-height: 0.86; letter-spacing: -0.035em; text-transform: uppercase; text-wrap: balance; }
   .steel {
     background-image: url("/textures/steel.jpg"),
-      linear-gradient(calc(168deg + var(--mx) * 24deg), #fbfeff 0%, #b9c5c9 24%, #6d7b81 42%, #eef5f7 54%, #98a6ab 66%, #465258 84%, #b8c5ca 100%);
+      linear-gradient(calc(168deg + var(--mx) * 24deg), #f4fbfb 0%, #9db1b6 22%, #4c626a 40%, #dfeceb 52%, #7f979d 64%, #2f444c 82%, #a9bfc3 100%);
     background-blend-mode: overlay;
     background-size: 420px, 100% 100%;
     -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -63,10 +64,18 @@ button { cursor: pointer; }
   .film:hover .print, .film:focus-visible .print { opacity: 1; }
   .grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("/textures/grain.jpg"); background-size: 300px; mix-blend-mode: overlay; opacity: .28; }
   .noscroll { overflow: hidden; }
+  /* Study rooms: ink on light, like a film held up to a window */
+  .neg { --color-white: #06161d; --color-synapse: #10262e; --color-mist: #4a656e; --color-black: #ffffff; --color-slate: #7f9aa3; }
+  .neg .btn-light { background: #06161d; color: #fff; } .neg .btn-light:hover { background: #17414f; }
+  .neg .btn-line { background: rgba(255,255,255,.5); box-shadow: inset 0 0 0 1.5px rgba(6,22,29,.6); color: #06161d; } .neg .btn-line:hover { background: #06161d; color: #fff; }
+  /* Type that drifts out of focus. --f is where the focus sits, 0 to 1. */
+  .focus-type { position: relative; display: block; --f: .3; --w: 34%; }
+  .focus-type > span { display: block; }
+  .focus-type > .sharp { -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--f) * 100% - var(--w) - 14%), #000 calc(var(--f) * 100% - var(--w) + 6%), #000 calc(var(--f) * 100% + var(--w) - 6%), transparent calc(var(--f) * 100% + var(--w) + 14%)); mask-image: linear-gradient(90deg, transparent calc(var(--f) * 100% - var(--w) - 14%), #000 calc(var(--f) * 100% - var(--w) + 6%), #000 calc(var(--f) * 100% + var(--w) - 6%), transparent calc(var(--f) * 100% + var(--w) + 14%)); }
+  .focus-type > .soft { position: absolute; inset: 0; filter: blur(.075em); opacity: .92; }
   /* Editorial headline: extended, medium weight, cold white */
   .head { font-weight: 560; font-stretch: 125%; line-height: .9; letter-spacing: -.045em; text-transform: uppercase; text-wrap: balance; }
-  .film img, .plate-img { filter: saturate(.45) contrast(1.06); }
-  .film .print { filter: invert(1) hue-rotate(180deg) brightness(1.12) contrast(1.08) saturate(.4); }
+    .film .print { filter: invert(1) hue-rotate(180deg) brightness(1.08) contrast(1.08); }
   .measures > * { grid-column: auto; }
   .measures > .sm\:col-span-full { grid-column: 1 / -1; }
   .measures > div:not(.sm\:col-span-full) { display: flex; flex-direction: column; justify-content: flex-end; }

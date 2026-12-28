@@ -4,41 +4,16 @@ import { Suspense, use, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { beamMaterial, CHAMBER, floorMaterial, glowMaterial, lensMaterial, tissueMaterial } from "./chamber";
 import { Studio } from "./Studio";
-import { unpack, word, type Bone } from "@/lib/geometry";
-import { asset } from "@/lib/store";
+import { unpack } from "@/lib/geometry";
+import { figure, kindOf, metres, sizeOf, vertebrae } from "@/lib/models";
 import { input, live, markEls, marks, setStatus, world, type Pose } from "@/lib/world";
 
-type Packed = Parameters<typeof unpack>[0];
-type Specimen = { body: Packed; bones: Packed; spine: [number, number, number][] };
-const BYTES = 2160000; // both models, for the loading readout
-
-/** Reads the models while reporting real progress. */
-let got = 0;
-async function read<T>(path: string): Promise<T> {
-  const res = await fetch(asset(path));
-  if (!res.ok || !res.body) throw new Error("model");
-  const reader = res.body.getReader(), parts: BlobPart[] = [];
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    parts.push(value as unknown as BlobPart);
-    got += value.length;
-    setStatus({ progress: Math.min(0.97, got / BYTES) });
-  }
-  return JSON.parse(await new Blob(parts).text());
-}
-const files = typeof window === "undefined" ? null : Promise.all([read<Specimen>("models/specimen.json"), read<Record<Bone, Packed>>("models/spine.json")]);
-
-const kindOf = (i: number): Bone => (i < 5 ? "lumbar" : i < 17 ? "thoracic" : "cervical");
-const sizeOf = (i: number) => (i < 5 ? 1.0 - i * 0.02 : i < 17 ? 1.12 - (i - 5) * 0.026 : 1.08 - (i - 17) * 0.02) * 0.092;
-
 function Subject() {
-  const [spec, spine] = use(files!);
+  const [spec, spine] = [use(figure("specimen")), use(vertebrae())];
   const g = useRef<THREE.Group>(null!), auto = useRef(0);
   const rings = useRef<THREE.Group>(null!);
   const geo = useMemo(() => {
-    // Files are stored in metres; the shared unpacker works in tenths.
-    const full = (p: Packed) => unpack({ ...p, s: p.s * 10 });
+    const full = metres;
     return { body: full(spec.body), bones: full(spec.bones), lumbar: unpack(spine.lumbar), thoracic: unpack(spine.thoracic), cervical: unpack(spine.cervical), disc: new THREE.SphereGeometry(1, 24, 12), ring: new THREE.TorusGeometry(1, 0.0035, 8, 120) };
   }, [spec, spine]);
   const mat = useMemo(() => {
@@ -128,6 +103,8 @@ function Hall({ far }: { far: number }) {
     dust.current.rotation.y = t * 0.014; dust.current.position.y = Math.sin(t * 0.12) * 0.12;
     mat.tube.uniforms.uHall.value = live.hall; mat.floor.uniforms.uHall.value = live.hall; mat.beam.uniforms.uAmount.value = 0.35 + live.hall * 0.65;
   });
+  const hall = useRef<THREE.Group>(null!);
+  useFrame(() => { hall.current.visible = live.hall > 0.05; });
   const { r, top, base, floor } = CHAMBER;
   return (
     <>
@@ -141,34 +118,15 @@ function Hall({ far }: { far: number }) {
       <mesh position-y={top + 0.004} rotation-x={Math.PI / 2} material={mat.light}><torusGeometry args={[r - 0.06, 0.012, 10, 120]} /></mesh>
       {[0, 1, 2].map((i) => { const a = (i / 3) * Math.PI * 2 + 0.5; return <mesh key={i} position={[Math.sin(a) * 0.3, top + 1.1, Math.cos(a) * 0.3]} material={mat.dark}><cylinderGeometry args={[0.018, 0.018, 2, 16]} /></mesh>; })}
       <mesh position-y={(top + base) / 2} material={mat.beam} renderOrder={0}><cylinderGeometry args={[r * 0.42, r * 0.86, top - base, 64, 1, true]} /></mesh>
+      <group ref={hall}>
       <instancedMesh ref={tube} args={[undefined, undefined, spots.length]} material={mat.tube}><cylinderGeometry args={[r, r, 2.28, 40, 1, true]} /></instancedMesh>
       <instancedMesh ref={caps} args={[undefined, undefined, spots.length * 2]} material={mat.dark}><cylinderGeometry args={[r + 0.04, r + 0.04, 0.12, 40]} /></instancedMesh>
       <instancedMesh ref={glow} args={[undefined, undefined, spots.length]} material={mat.faint}><cylinderGeometry args={[r - 0.1, r - 0.1, 0.01, 40]} /></instancedMesh>
+      </group>
       <points ref={dust}><bufferGeometry><bufferAttribute attach="attributes-position" args={[pts, 3]} /></bufferGeometry><pointsMaterial color="#bfe0ea" size={0.006} transparent opacity={0.55} depthWrite={false} blending={THREE.AdditiveBlending} /></points>
     </>
   );
 }
-
-function Wordmark() {
-  const { width, height } = useThree((s) => s.size), tall = width / height < 0.85;
-  const group = useRef<THREE.Group>(null!);
-  const words = useMemo(() => [word("FAI", 0.14, 0.01), word("LAB", 0.14, 0.01)], []);
-  const mat = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#b7c4c9", metalness: 1, roughness: 0.24, envMapIntensity: 0.72 }), []);
-  useFrame(() => {
-    const o = live.letters;
-    group.current.visible = o > 0.01;
-    const z = -1.15, vh = 2 * (rest0.camZ(tall) - z) * Math.tan((30 * Math.PI) / 360), vw = (vh * width) / height;
-    group.current.children.forEach((c, i) => {
-      const w = words[i].width, s = tall ? (vw * 0.915) / (words[0].width + words[1].width + 0.3) : (vw * 0.475 - 0.74) / words[1].width;
-      c.scale.setScalar(s);
-      if (tall) c.position.set(i ? vw * 0.4575 - w * s : -vw * 0.4575, 0.314 + vh * (0.5 - 112 / height), z);
-      else c.position.set(i ? vw * 0.475 - w * s : -vw * 0.475, 0.16, z);
-      c.position.y += (1 - o) * 2.6; c.position.x += input.x * 0.02;
-    });
-  });
-  return <group ref={group}>{words.map((w, n) => <group key={n}>{w.letters.map((l, i) => <mesh key={i} geometry={l.g} material={mat} position-x={l.x} />)}</group>)}</group>;
-}
-const rest0 = { camZ: (tall: boolean) => (tall ? 6.1 : 5) };
 
 /** Eases the pose, then draws: scene, glow, lens. Lowers its own resolution if a device struggles. */
 function Director({ glow, samples }: { glow: boolean; samples: number }) {
@@ -221,7 +179,7 @@ export default function WorldScene({ active, light }: { active: boolean; light: 
       <fogExp2 attach="fog" args={["#040506", 0.13]} />
       <Suspense fallback={null}>
         <Studio turn={0.25} />
-        <Subject /><Hall far={light ? 3 : 5} /><Wordmark />
+        <Subject /><Hall far={light ? 2 : 3} />
         <spotLight position={[0, 4.5, 0.6]} angle={0.5} penumbra={1} intensity={34} color="#e2f4fb" />
         <directionalLight position={[-3, 2, 4]} intensity={0.7} color="#cfe8f2" />
         <Director glow samples={light ? 2 : 4} />

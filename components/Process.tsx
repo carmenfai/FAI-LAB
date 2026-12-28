@@ -33,7 +33,7 @@ export function Process({ base, className = "" }: { base: Partial<typeof world>;
           </button>); })}
         <span className="pointer-events-none absolute inset-0 grid place-items-center text-[clamp(4rem,17vw,6.6rem)] leading-none font-medium tracking-[-.06em] tabular-nums [font-stretch:125%]">0{i + 1}</span>
       </div>
-      <div className="order-1 min-h-[12.5rem] max-md:-mx-4 max-md:bg-[#040506]/65 max-md:p-4 max-md:backdrop-blur-sm md:order-2" aria-live="polite">
+      <div className="order-1 min-h-[12.5rem] max-md:-mx-4 max-md:bg-[#010101]/65 max-md:p-4 max-md:backdrop-blur-sm md:order-2" aria-live="polite">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={i} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.22 }}>
             <h3 className="head text-[clamp(1.9rem,4.4vw,3.7rem)]">{s.name}</h3>

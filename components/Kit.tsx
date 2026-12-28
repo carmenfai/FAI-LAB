@@ -23,7 +23,7 @@ export function Kit() {
     return () => io.disconnect();
   }, []);
   return (
-    <section id="kit" className="grain relative z-10 overflow-hidden bg-[linear-gradient(200deg,#cfdfe2_0%,#8fabb3_60%,#5d7f8b_100%)] text-ink">
+    <section id="kit" data-tone="light" className="grain relative z-10 overflow-hidden bg-[linear-gradient(200deg,#cfdfe2_0%,#8fabb3_60%,#5d7f8b_100%)] text-ink">
       <div className="relative z-10 px-4 pt-24 pb-16 sm:px-8 sm:pt-32 sm:pb-24">
         <h2 className="display text-[clamp(2.3rem,8.2vw,9rem)]">What a session leaves behind</h2>
         <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-end">

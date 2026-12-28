@@ -3,8 +3,8 @@ const toHash = (p: string) => (p === "/" ? "#top" : p.includes("#") ? "#" + p.sp
 export const Link = ({ href, ...p }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => <a href={href.startsWith("/") ? toHash(href) : href} {...p} />;
 export const useGo = () => (path: string) => { location.hash = toHash(path); };
 export const toPath = (h: string) =>
-  ["lab", "research", "experiments", "subject-files", "community", "about", "studio"].includes(h) ? "/" + h
-    : h.startsWith("experiment-") ? "/experiments/" + h.slice(11) : h.startsWith("report-") ? "/reports/" + h.slice(7) : h.startsWith("research-") ? "/research/" + h.slice(9) : h === "method" || h === "evidence" ? "/lab" : "/";
+  ["research", "experiments", "subject-files", "community", "about", "studio"].includes(h) ? "/" + h
+    : h.startsWith("experiment-") ? "/experiments/" + h.slice(11) : h.startsWith("report-") ? "/reports/" + h.slice(7) : h.startsWith("research-") ? "/research/" + h.slice(9) : "/";
 export function usePath() {
   const [p, set] = useState(toPath(location.hash.slice(1)));
   useEffect(() => { const f = () => set(toPath(location.hash.slice(1))); addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
