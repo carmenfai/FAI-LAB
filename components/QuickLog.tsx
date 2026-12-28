@@ -18,7 +18,7 @@ export const openLog = () => dispatchEvent(new Event("fai:log"));
 const clock = () => new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
 export type Draft = Record<string, string>;
-export function LogForm({ id, onSaved, onChange }: { id: string; onSaved: (v: Draft) => void; onChange?: (v: Draft) => void }) {
+export function LogForm({ id, onSaved, onChange, onLeave }: { id: string; onSaved: (v: Draft) => void; onChange?: (v: Draft) => void; onLeave?: () => void }) {
   const [k, setK] = useState(0), [v, setV] = useState<Draft>({}), [more, setMore] = useState(false), [err, setErr] = useState("");
   const { account } = useLab();
   const kind = kinds[k];
@@ -49,7 +49,7 @@ export function LogForm({ id, onSaved, onChange }: { id: string; onSaved: (v: Dr
         <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden"><div className="space-y-5 pt-6">{dial("predicted", "Predicted difficulty")}{dial("exertion", "Actual difficulty")}
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_11rem]"><div><label htmlFor={`${id}-note`} className="font-medium">Anything else for the record</label><input id={`${id}-note`} value={v.note ?? ""} maxLength={400} onChange={(e) => put({ note: e.target.value })} className={`${field} h-12`} /></div><div><label htmlFor={`${id}-date`} className="font-medium">Date</label><input id={`${id}-date`} type="date" max={day()} value={v.date ?? day()} onChange={(e) => put({ date: e.target.value })} className={`${field} h-12 [color-scheme:light]`} /></div></div></div></motion.div>
       )}</AnimatePresence>
-      <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2"><button className="btn btn-dark px-9">Log it</button><button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="min-h-11 font-semibold"><span className="under pb-0.5">{more ? "Fewer details" : "Add prediction, result or note"}</span></button></div>
+      <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2"><button className="btn btn-dark px-9">Log it</button><button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="min-h-11 font-semibold"><span className="under pb-0.5">{more ? "Fewer details" : "Add prediction, result or note"}</span></button><Link href="/experiments" onClick={onLeave} className="inline-flex min-h-11 items-center font-semibold"><span className="under pb-0.5">Browse the experiments</span></Link></div>
       <p role="alert" className="mt-2 min-h-6 font-medium">{err}</p>
       <p className="text-[15px] text-ink/80">{account ? "Saved to your account, where only you can read it." : "Saved only in this browser. FAI LAB cannot see it."} <Link href="/privacy" className="font-semibold underline underline-offset-4">How your data is handled</Link></p>
     </form>
@@ -78,9 +78,9 @@ export function QuickLog() {
             <motion.div initial={{ filter: "blur(24px) brightness(1.7)", opacity: 0 }} animate={{ filter: "blur(0px) brightness(1)", opacity: 1 }} transition={{ duration: 1.1, ease: "easeOut" }}>
               <p className="text-[clamp(7rem,30vw,17rem)] leading-[.78] font-black tracking-[-.07em] tabular-nums [font-stretch:120%]"><Focus wide={40}>{String(n).padStart(3, "0")}</Focus></p>
               <p className="mt-6 text-lg font-medium">{n === 1 ? "First entry recorded. One data point proves little, which is the reason to collect a second." : `${n} entries on record. ${n < 10 ? "Early data. Continue collecting." : "Enough to begin looking for a pattern."}`}</p>
-              <div className="mt-6 flex flex-wrap gap-2"><button className="btn btn-dark" onClick={() => setDone(false)}>Log another</button><Link href="/subject-files" onClick={() => setOpen(false)} className="btn bg-white/70 hover:bg-white">See my record</Link><PdfButton className="btn bg-white/70 hover:bg-white" make={async () => (await import("@/lib/pdf")).logPdf(logs, initials ? `Subject ${initials}` : "")}>Download the log</PdfButton></div>
+              <div className="mt-6 flex flex-wrap gap-2"><button className="btn btn-dark" onClick={() => setDone(false)}>Log another</button><Link href="/subject-files" onClick={() => setOpen(false)} className="btn bg-white/70 hover:bg-white">See my record</Link><Link href="/experiments" onClick={() => setOpen(false)} className="btn bg-white/70 hover:bg-white">Browse the experiments</Link><PdfButton className="btn bg-white/70 hover:bg-white" make={async () => (await import("@/lib/pdf")).logPdf(logs, initials ? `Subject ${initials}` : "")}>Download the log</PdfButton></div>
             </motion.div>
-          ) : <LogForm id="q" onSaved={() => setDone(true)} />}
+          ) : <LogForm id="q" onSaved={() => setDone(true)} onLeave={() => setOpen(false)} />}
         </motion.div>
       </motion.div>
     )}</AnimatePresence>

@@ -45,7 +45,7 @@ export function Film({ onLog }: { onLog: () => void }) {
         <h1 className="sr-only">FAI LAB</h1>
         <p className="sr-only">A silent opening film of three and a half seconds. The camera races along the arm of a woman whose body is covered in lines of recorded data. She leaps, opens into level plates of light and closes again, in front of the words We are data. She lands between two chrome rings beside the name FAI LAB.</p>
         <div className={`absolute inset-x-4 bottom-5 flex flex-col gap-4 transition-opacity duration-500 sm:inset-x-8 sm:bottom-8 md:flex-row md:items-end md:justify-between ${over ? "opacity-100" : "pointer-events-none opacity-0"}`} inert={!over}>
-          <p className="max-w-[22ch] text-[clamp(1.25rem,2.2vw,2.1rem)] leading-[1.08] font-semibold tracking-[-.02em] text-ink max-md:hidden">Identity is not declared.<br />It is demonstrated.</p>
+          <p className="max-w-[22ch] text-[clamp(1.25rem,2.2vw,2.1rem)] leading-[1.08] font-semibold tracking-[-.02em] text-ink max-md:hidden">Identity is not declared.<br />It is developed.</p>
           <div className="flex flex-wrap items-center gap-2.5"><a href="#trial" className="btn btn-dark">Enter the lab</a><button onClick={onLog} className="btn bg-[#dfe9ec] text-ink shadow-[inset_0_0_0_1px_rgba(6,22,29,.6)] max-md:hidden">Log a data point</button><button onClick={replay} className={quiet}>Replay<span className="max-md:sr-only"> film</span></button><button onClick={toggleMotion} aria-pressed={still} className={quiet}>{still ? "Resume" : "Pause"}<span className="max-md:sr-only"> motion</span></button></div>
         </div>
       </div>

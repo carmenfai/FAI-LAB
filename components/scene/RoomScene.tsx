@@ -18,8 +18,8 @@ function Room({ at, tall }: { at: RefObject<number>; tall: boolean }) {
       if ("fontStretch" in g) (g as CanvasRenderingContext2D & { fontStretch: string }).fontStretch = "expanded";
       g.fillStyle = "#000"; g.textBaseline = "alphabetic"; g.filter = "blur(2.5px)";
       const put = (s: string, x: number, y: number, w: number, px: number) => { g.font = `900 ${px}px Archivo, sans-serif`; const k = w / g.measureText(s).width; g.font = `900 ${px * k}px Archivo, sans-serif`; g.fillText(s, x, y); };
-      if (tall) { put("IDENTITY", 700, 300, 600, 150); put("IS NOT", 700, 455, 470, 150); put("DECLARED.", 700, 585, 600, 150); put("IT IS", 2760, 350, 380, 150); put("DEMON-", 2760, 500, 540, 150); put("STRATED.", 2760, 640, 600, 150); }
-      else { put("IDENTITY IS", 480, 400, 1040, 160); put("NOT DECLARED.", 480, 575, 1040, 160); put("IT IS", 2530, 380, 400, 160); put("DEMONSTRATED.", 2530, 560, 1040, 160); g.font = "600 34px Archivo, sans-serif"; g.fillText("Build the evidence", 2534, 660); }
+      if (tall) { put("IDENTITY", 700, 300, 600, 150); put("IS NOT", 700, 455, 470, 150); put("DECLARED.", 700, 585, 600, 150); put("IT IS", 2760, 350, 380, 150); put("DEVELOPED.", 2760, 470, 520, 150); }
+      else { put("IDENTITY IS", 480, 400, 1040, 160); put("NOT DECLARED.", 480, 575, 1040, 160); put("IT IS", 2530, 380, 400, 160); put("DEVELOPED.", 2530, 560, 860, 160); g.font = "600 34px Archivo, sans-serif"; g.fillText("Build the evidence", 2534, 660); }
       for (const x of [180, 1810, 2250, 3880]) g.fillRect(x, 0, 5, 1100); t.needsUpdate = true;
     };
     draw(); void document.fonts?.load("900 200px Archivo").then(draw); return t;

@@ -148,7 +148,7 @@ export async function archivePdf(filed: Report[], catalog: Experiment[], subject
   d.setFont("black", "normal"); d.setTextColor("#ffffff"); d.setFontSize(52); d.text("SUBJECT", M, 120); d.text("FILE", M, 168);
   d.setFont("regular", "normal"); d.setFontSize(13); d.setTextColor("#b4dbe9");
   d.text([subject || "Personal archive", `${list.length} documented ${list.length === 1 ? "experiment" : "experiments"}`, ...(logs.length ? [`${logs.length} logged data ${logs.length === 1 ? "point" : "points"}`] : [])], M, 206, { lineHeightFactor: 1.5 });
-  d.setFont("bold", "normal"); d.setTextColor("#ffffff"); d.setFontSize(15); d.text(["Identity is not declared.", "It is demonstrated."], M, H - 90, { lineHeightFactor: 1.35 });
+  d.setFont("bold", "normal"); d.setTextColor("#ffffff"); d.setFontSize(15); d.text(["Identity is not declared.", "It is developed."], M, H - 90, { lineHeightFactor: 1.35 });
   for (const r of list) { const x = catalog.find((c) => c.slug === r.slug); if (!x) continue; d.addPage(); await write(d, x, r, subject); }
   if (logs.length) { d.addPage(); writeLog(d, logs, subject); }
   foot(d, 2);
