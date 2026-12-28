@@ -3,13 +3,15 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, use, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { beamMaterial, CHAMBER, floorMaterial, glowMaterial, lensMaterial, tissueMaterial } from "./chamber";
+import { loadHer, still } from "./her";
 import { Studio } from "./Studio";
 import { unpack } from "@/lib/geometry";
 import { figure, kindOf, metres, sizeOf, vertebrae } from "@/lib/models";
 import { input, live, markEls, marks, setStatus, world, type Pose } from "@/lib/world";
 
 function Subject() {
-  const [spec, spine] = [use(figure("specimen")), use(vertebrae())];
+  const [spec, spine, her] = [use(figure("specimen")), use(vertebrae()), use(loadHer())];
+  const woman = useMemo(() => still(her, "contra", 0.0963, -0.97), [her]), atlas = useRef<THREE.Group>(null!), person = useRef<THREE.Group>(null!);
   const g = useRef<THREE.Group>(null!), auto = useRef(0);
   const rings = useRef<THREE.Group>(null!);
   const geo = useMemo(() => {
@@ -20,10 +22,11 @@ function Subject() {
     const ghost = tissueMaterial(THREE.FrontSide);
     ghost.uniforms.uGrow.value = 0.02;
     return {
-      back: tissueMaterial(THREE.BackSide), front: tissueMaterial(THREE.FrontSide), ghost,
+      soft: tissueMaterial(THREE.BackSide), back: tissueMaterial(THREE.BackSide), front: tissueMaterial(THREE.FrontSide), ghost,
       bone: new THREE.MeshPhysicalMaterial({ color: "#8f9ca1", metalness: 0.75, roughness: 0.34, envMapIntensity: 0.62 }),
       steel: new THREE.MeshPhysicalMaterial({ color: "#e2ecef", metalness: 1, roughness: 0.14, envMapIntensity: 1.35 }),
       disc: new THREE.MeshPhysicalMaterial({ color: "#8fc7da", roughness: 0.3, transparent: true, opacity: 0.5 }),
+      hair: new THREE.LineBasicMaterial({ color: "#a9d3e0", transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }),
       ring: new THREE.MeshBasicMaterial({ color: "#d8f1fa", transparent: true, opacity: 0, depthWrite: false }),
     };
   }, []);
@@ -39,8 +42,11 @@ function Subject() {
     g.current.rotation.y = live.yaw + auto.current + input.drag;
     g.current.position.y = Math.sin(t * 0.55) * 0.008;
     const scan = 0.8 - ((t * 0.17 * (0.6 + live.scan * 0.4)) % 1) * 1.95;
-    for (const m of [mat.back, mat.front, mat.ghost]) { m.uniforms.uScan.value = scan; m.uniforms.uScanOn.value = live.scan; m.uniforms.uContour.value = live.contour; m.uniforms.uCut.value = live.cut; }
+    mat.soft.uniforms.uGain.value = 0.5;
+    for (const m of [mat.soft, mat.back, mat.front, mat.ghost]) { m.uniforms.uScan.value = scan; m.uniforms.uScanOn.value = live.scan; m.uniforms.uContour.value = live.contour; m.uniforms.uCut.value = live.cut; }
     mat.ghost.uniforms.uGrow.value = 0.006 + live.ghost * (0.03 + Math.sin(t * 1.1) * 0.006); mat.ghost.uniforms.uGain.value = live.ghost * 0.55;
+    // The layered anatomical model is brought in only for the dissection; everywhere else she stands whole.
+    atlas.current.visible = live.cut < 1.4; person.current.visible = !atlas.current.visible;
     mat.ghost.visible = live.ghost > 0.02;
     mat.ring.opacity = live.rings; rings.current.visible = live.rings > 0.02;
     rings.current.children.forEach((r, i) => { r.position.y = [0.32, 0.12, -0.08, -0.3][i] + Math.sin(t * 0.8 + i) * 0.012 + (1 - live.rings) * 0.3; });
@@ -59,6 +65,8 @@ function Subject() {
   });
   return (
     <group ref={g}>
+      <group ref={person}><mesh geometry={woman.body} material={mat.soft} renderOrder={1} /><mesh geometry={woman.body} material={mat.front} renderOrder={3} /><mesh geometry={woman.body} material={mat.ghost} renderOrder={4} /><lineSegments geometry={woman.hair} material={mat.hair} renderOrder={4} /></group>
+      <group ref={atlas}>
       <mesh geometry={geo.body} material={mat.back} renderOrder={1} />
       <mesh geometry={geo.bones} material={mat.bone} />
       {spec.spine.map(([y, z, deg], i) => (
@@ -69,6 +77,7 @@ function Subject() {
       ))}
       <mesh geometry={geo.body} material={mat.front} renderOrder={3} />
       <mesh geometry={geo.body} material={mat.ghost} renderOrder={4} />
+      </group>
       <group ref={rings}>{[0.27, 0.25, 0.27, 0.24].map((r, i) => <mesh key={i} geometry={geo.ring} material={mat.ring} rotation-x={Math.PI / 2} scale={[r, r * 0.8, r]} renderOrder={5} />)}</group>
     </group>
   );

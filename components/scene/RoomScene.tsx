@@ -2,12 +2,12 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, use, useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
-import { figure, metres } from "@/lib/models";
+import { loadHer, still } from "./her";
 
 const R = 6, ARC = Math.PI * 1.36;
 /** A curved steel room. The words are pressed into the wall as relief, so the light you carry finds their edges. */
 function Room({ at, tall }: { at: RefObject<number>; tall: boolean }) {
-  const fig = use(figure("specimen")), TALL = tall ? 6.9 : 4.6;
+  const her = use(loadHer()), TALL = tall ? 6.9 : 4.6;
   const relief = useMemo(() => {
     const c = document.createElement("canvas"); c.width = 4096; c.height = 1100;
     const t = new THREE.CanvasTexture(c); t.anisotropy = 16; t.colorSpace = THREE.NoColorSpace;
@@ -43,10 +43,10 @@ function Room({ at, tall }: { at: RefObject<number>; tall: boolean }) {
       fragmentShader: `uniform vec3 uL; varying vec3 vW; float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); } float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
         void main(){ float r = length(vW.xz), s = n2(vW.xz * 1.7) * .5 + n2(vW.xz * 6.) * .3 + n2(vW.xz * 23.) * .2; float near = exp(-length(vW.xz - uL.xz) * .55);
           vec3 c = mix(vec3(.30,.38,.40), vec3(.62,.72,.74), smoothstep(6., 2., r)) * (.78 + s * .3) + near * .22; c = mix(c, vec3(.50,.60,.625), smoothstep(4.4, 6., r) * .55) ; c += (h2(gl_FragCoord.xy) - .5) * .02; gl_FragColor = vec4(c * .86, 1.); }` }),
-    top: new THREE.MeshBasicMaterial({ color: "#eef8fa", toneMapped: false }), person: new THREE.MeshStandardMaterial({ color: "#05090b", roughness: 0.55 }),
+    top: new THREE.MeshBasicMaterial({ color: "#eef8fa", toneMapped: false }), person: new THREE.MeshStandardMaterial({ color: "#010203", roughness: 0.6 }), hair: new THREE.LineBasicMaterial({ color: "#020405" }),
     under: new THREE.MeshBasicMaterial({ color: "#0b1417", transparent: true, opacity: 0.32, depthWrite: false }),
   }), [relief]);
-  const body = useMemo(() => metres(fig.body), [fig]);
+  const body = useMemo(() => still(her, "turn", 0.096), [her]);
   const p = useRef(0), who = useRef<THREE.Group>(null!), l = useRef({ x: 0, y: 0 });
   useEffect(() => () => relief.dispose(), [relief]);
   useFrame(({ camera, pointer, clock }, raw) => {
@@ -54,14 +54,14 @@ function Room({ at, tall }: { at: RefObject<number>; tall: boolean }) {
     const ang = THREE.MathUtils.lerp(tall ? -1.08 : -1.1, tall ? 1.05 : 1.04, THREE.MathUtils.smoothstep(p.current, 0.08, 0.86));
     camera.position.set(-Math.sin(ang) * (tall ? 2.6 : 1.4), 1.55, Math.cos(ang) * (tall ? 2.6 : 1.4)); camera.lookAt(Math.sin(ang) * R, tall ? 2.75 : 2.0, -Math.cos(ang) * R); (camera as THREE.PerspectiveCamera).fov = tall ? 58 : 44; camera.updateProjectionMatrix();
     const a = ang + l.current.x * (tall ? 0.34 : 0.62) + Math.sin(clock.elapsedTime * 0.4) * 0.07, L = mat.wall.uniforms.uL.value; L.set(Math.sin(a) * 4.7, 2.1 + l.current.y * 1.5, -Math.cos(a) * 4.7); mat.wall.uniforms.uL2.value.set(Math.sin(ang * 0.4) * 2, 4.3, -Math.cos(ang * 0.4) * 2); mat.floor.uniforms.uL.value.copy(L);
-    const w = ang + (tall ? 0.16 : 0.44) - ang * 0.18; who.current.position.set(Math.sin(w) * 4.7, 0, -Math.cos(w) * 4.7); who.current.rotation.y = -w + Math.PI;
+    const w = ang + (tall ? 0.16 : 0.44) - ang * 0.18; who.current.position.set(Math.sin(w) * 4.7, 0, -Math.cos(w) * 4.7); who.current.rotation.y = -w + Math.PI + 0.5;
   });
   return (<>
     <ambientLight intensity={0.5} /><directionalLight position={[0, 5, 0]} intensity={2} color="#dff2f6" />
     <mesh material={mat.wall} position-y={TALL / 2} rotation-y={Math.PI - ARC / 2}><cylinderGeometry args={[R, R, TALL, 160, 1, true, 0, ARC]} /></mesh>
     <mesh material={mat.floor} rotation-x={-Math.PI / 2}><circleGeometry args={[9, 96]} /></mesh>
     <mesh material={mat.top} rotation-x={Math.PI / 2} position-y={TALL}><circleGeometry args={[8.5, 96]} /></mesh>
-    <group ref={who}><mesh geometry={body} material={mat.person} position-y={1.03} /><mesh material={mat.under} rotation-x={-Math.PI / 2} position-y={0.004}><circleGeometry args={[0.36, 40]} /></mesh></group>
+    <group ref={who}><mesh geometry={body.body} material={mat.person} /><lineSegments geometry={body.hair} material={mat.hair} /><mesh material={mat.under} rotation-x={-Math.PI / 2} position-y={0.004}><circleGeometry args={[0.36, 40]} /></mesh></group>
   </>);
 }
 function Fit({ at }: { at: RefObject<number> }) { const tall = useThree((s) => s.size.width / s.size.height < 0.8); return <Room key={String(tall)} at={at} tall={tall} />; }

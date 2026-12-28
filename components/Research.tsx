@@ -14,7 +14,7 @@ export function ResearchIndex() {
   return (<>
     <Clear className="min-h-svh">
       <div className="grid min-h-svh content-end gap-12 px-4 pt-28 pb-14 sm:px-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <div className="max-md:bg-paper/55"><h1 className="head text-[clamp(2.6rem,9.4vw,10.5rem)]">Research</h1><p className="mt-5 mb-12 max-w-[42ch] text-lg text-synapse/85">Five divisions study one subject from different directions. Each has a working instrument and its own experiments.</p><Divisions side={2.6} /></div>
+        <div className="max-md:bg-paper/55"><h1 className="head text-[clamp(2.6rem,9.4vw,10.5rem)]">Research</h1><p className="mt-5 mb-12 max-w-[42ch] text-lg text-synapse/85">Five divisions examine one subject from five directions. Each has a working instrument and its own experiments.</p><Divisions side={2.6} /></div>
       </div>
     </Clear>
     <Footer />

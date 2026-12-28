@@ -111,7 +111,7 @@ export function ReportView({ id }: { id: string }) {
       case "scale": return (
         <div key={f.key} className="sm:col-span-full">
           <Scale id={fid} label={f.label} value={num(val) ?? 5} unset={!val} onChange={(n) => set(f.key)(String(n))} low={f.low} high={f.high} />
-          {f.key === "exertion" && num(val) !== null && num(v.predicted) !== null && <p className="mt-1 font-medium" aria-live="polite">You predicted {v.predicted}. {num(val)! < num(v.predicted)! ? "It was easier than doubt suggested." : num(val)! > num(v.predicted)! ? "It was harder than expected, and it is on the record." : "Your prediction was exact."}</p>}
+          {f.key === "exertion" && num(val) !== null && num(v.predicted) !== null && <p className="mt-1 font-medium" aria-live="polite">You predicted {v.predicted}. {num(val)! < num(v.predicted)! ? "The difficulty was overestimated." : num(val)! > num(v.predicted)! ? "The difficulty was underestimated. That is worth knowing before the next trial." : "Prediction and result agree."}</p>}
         </div>);
       case "choice": return (
         <fieldset key={f.key} className="sm:col-span-full"><legend className="font-medium">{f.label}</legend>
@@ -198,7 +198,7 @@ export function ReportView({ id }: { id: string }) {
                 <button className="btn bg-white/70 hover:bg-white" onClick={() => go(`/reports/${lab.begin(x)}`)}>Start another trial</button>
               </div>
             ) : (<>
-              <p className="max-w-[56ch]">Nothing is required. An honest line is worth more than a full page.</p>
+              <p className="max-w-[56ch]">Nothing here is required. One accurate sentence is worth more than a page of impressive ones.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button className="btn btn-dark" onClick={() => { lab.file(id); setJustFiled(true); scrollTo({ top: 0 }); }}>File this report</button>
                 <PdfButton className="btn bg-white/70 hover:bg-white" make={pdf}>Download as it stands</PdfButton>

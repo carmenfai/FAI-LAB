@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link, usePath } from "@/lib/nav";
 import { onSound, soundOn, toggleSound } from "@/lib/sound";
 
-export const links = [["Experiments", "/experiments", "Films on the light table"], ["Research", "/research", "Five divisions, five instruments"], ["Subject File", "/subject-files", "Everything you have logged"], ["Lab Rats", "/community", "The collective"], ["About", "/about", "What we believe"]];
+export const links = [["Experiments", "/experiments", "Films on the light table"], ["Research", "/research", "Five divisions, five instruments"], ["Subject File", "/subject-files", "Your longitudinal record"], ["Lab Rats", "/community", "The research collective"], ["About", "/about", "What we hold to be true"]];
 
 export function Nav() {
   const path = usePath();
@@ -30,7 +30,7 @@ export function Nav() {
   return (
     <header>
       {!open && tone === "light" && /^\/(about|research)/.test(path) && <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-30 h-20 bg-gradient-to-b from-paper from-60% to-transparent" />}
-      <div className={`fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-6 px-4 sm:px-8 ${open || tone === "dark" ? "text-synapse" : "text-ink"} pr-[7.6rem] transition-colors duration-300 sm:pr-[9rem]`}>
+      <div className={`bar fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-6 px-4 sm:px-8 ${open || tone === "dark" ? "text-synapse" : "text-ink"} pr-[7.6rem] sm:pr-[9rem]`}>
         <Link href="/" className="mr-auto shrink-0 text-lg font-black tracking-tight [font-stretch:125%]">FAI LAB</Link>
         <nav aria-label="Main" className="hidden gap-6 lg:flex">
           {links.map(([t, h]) => <Link key={h} href={h} aria-current={on(h) ? "page" : undefined} className="py-3 text-[15px] font-medium"><span className={`under pb-0.5 ${on(h) ? "[background-size:100%_1px]" : ""}`}>{t}</span></Link>)}

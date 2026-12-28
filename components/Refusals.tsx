@@ -2,12 +2,12 @@
 import { useRef, useState } from "react";
 
 const items = [
-  { no: "Hesitation", against: "Waiting until you feel ready to begin.", yes: "Begin unready", why: "Readiness is a result. It shows up in the data after you start." },
-  { no: "Empty affirmations", against: "Saying things your actions don't support yet.", yes: "Give it a trial", why: "Want to trust yourself? Give yourself reasons to." },
-  { no: "Constant restarts", against: "Starting over without asking why you stopped.", yes: "Read the anomaly", why: "Write down what interrupted you. That is a finding, not a failure." },
-  { no: "Passive consumption", against: "Collecting advice without applying any of it.", yes: "Run the test", why: "One completed experiment outweighs a hundred saved videos." },
-  { no: "Appearance only", against: "Treating the body as the only measurement.", yes: "Measure follow-through", why: "Resilience, self-respect and consistency belong in the record too." },
-  { no: "Outside approval", against: "Needing someone else to confirm your worth.", yes: "Be your own proof", why: "Your worth was never the variable. You are testing what you can do." },
+  { no: "Hesitation", against: "Postponing the work until you feel ready.", yes: "Begin unready", why: "Readiness is an outcome of practice. It cannot also be the condition for starting." },
+  { no: "Empty affirmation", against: "Asserting an identity your behavior has yet to support.", yes: "Submit it to trial", why: "A claim becomes credible when it survives a test it could have failed." },
+  { no: "Perpetual restarts", against: "Beginning again without examining what ended the last attempt.", yes: "Examine the break", why: "What stopped you is among the most useful data you own. Record it before you resume." },
+  { no: "Passive consumption", against: "Accumulating advice in place of experience.", yes: "Apply one thing", why: "Information changes what you know. Application changes what you can do." },
+  { no: "Appearance as proof", against: "Reading the surface of the body as the full account of its development.", yes: "Measure capacity", why: "Strength, control, recovery and follow-through are all observable without a mirror." },
+  { no: "External validation", against: "Requiring another person to confirm your worth.", yes: "Be your own proof", why: "Your worth is not under examination. Your capabilities are, and you are qualified to document them." },
 ];
 
 /** A dark film with the evidence hidden behind it. The pointer is a lightbox; a tap turns a whole row over. */
@@ -27,8 +27,8 @@ export function Refusals() {
   return (
     <section id="against" className="relative z-10 bg-[#010101] pt-24 pb-24 sm:pt-36">
       <div className="px-4 sm:px-8">
-        <h2 className="max-w-[24ch] text-[clamp(1.9rem,4.4vw,4rem)] leading-[1.02] font-bold tracking-tight [font-stretch:112%]">We stand against intention without participation.</h2>
-        <p className="mt-5 max-w-[46ch] text-lg text-mist">Hold each habit up to the light to see what we do in its place.</p>
+        <h2 className="max-w-[24ch] text-[clamp(1.9rem,4.4vw,4rem)] leading-[1.02] font-bold tracking-tight [font-stretch:112%]">We question any identity that has no evidence behind it.</h2>
+        <p className="mt-5 max-w-[46ch] text-lg text-mist">Six habits of thought interrupt development. Hold each one to the light to read our position.</p>
       </div>
       <div ref={box} className="relative mt-12 overflow-hidden" onPointerMove={move} onPointerLeave={() => lens.current?.style.setProperty("--r", "0px")}>
         <ul>
@@ -53,7 +53,7 @@ export function Refusals() {
           ))}
         </ul>
       </div>
-      <p className="mt-10 max-w-[52ch] px-4 text-lg text-synapse/85 sm:px-8">Rest, imperfection and setbacks are welcome here. Every experiment has anomalies, and yours go in the report like everything else.</p>
+      <p className="mt-10 max-w-[52ch] px-4 text-lg text-synapse/85 sm:px-8">We have no objection to rest, imperfection or setbacks. Every serious study contains anomalies, and an honest record keeps them.</p>
     </section>
   );
 }

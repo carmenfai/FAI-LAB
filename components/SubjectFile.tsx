@@ -80,7 +80,7 @@ export function SubjectFile() {
       {!demo && (
         <section className="bg-[#010101] px-4 py-20 sm:px-8 sm:py-24">
           <div className="flex flex-wrap items-end justify-between gap-4"><h2 className={title}>Data log</h2><div className="flex flex-wrap gap-2"><button className="btn btn-light" onClick={openLog}>Log a data point</button>{logs.length > 0 && <PdfButton make={async () => (await import("@/lib/pdf")).logPdf(logs, subject)}>Download the log</PdfButton>}</div></div>
-          {logs.length === 0 ? <p className="mt-4 max-w-[50ch] text-lg text-mist">Workouts, promises kept, measurements, observations. Each one lands here, and on your light table.</p> : (
+          {logs.length === 0 ? <p className="mt-4 max-w-[50ch] text-lg text-mist">Training, commitments, measurements, observations. Entries appear here and on your light table.</p> : (
             <ul className="mt-6 border-t border-slate/60">{logs.slice(0, logLimit).map((l) => (
               <li key={l.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-5 gap-y-1 border-b border-slate/60 py-3.5 md:grid-cols-[8rem_9rem_minmax(0,1fr)_auto_auto]"><span className="text-mist max-md:order-3">{showDate(l.values.date)}</span><span className="text-mist max-md:hidden">{l.values.type}</span><span className="min-w-0 text-lg font-semibold break-words max-md:order-1">{l.values.what}{l.values.note && <span className="block text-base font-normal text-mist">{l.values.note}</span>}</span><span className="text-xl font-black tabular-nums [font-stretch:115%] max-md:order-2">{l.values.amount} {l.values.amount && l.values.unit}</span>
                 <span className="max-md:order-4 max-md:justify-self-end">{ask === l.id ? <span className="flex"><button className="min-h-11 px-2 font-bold underline" onClick={() => { lab.remove(l.id); setAsk(""); }}>Delete</button><button className="min-h-11 px-2 underline" onClick={() => setAsk("")}>Keep</button></span> : <button className="min-h-11 px-2 text-mist underline underline-offset-4" onClick={() => setAsk(l.id)}>Delete</button>}</span></li>))}</ul>)}
@@ -89,8 +89,8 @@ export function SubjectFile() {
       )}
       {loaded && filed.length === 0 ? (
         <section data-tone="light" className="bg-lightbox px-4 py-20 text-ink sm:px-8 sm:py-28">
-          <h2 className={title}>No experiments filed yet, and that is a fair place to start.</h2>
-          <p className="mt-4 max-w-[54ch] text-lg">File one report and this page begins to fill: your consistency, your trends and what you found out about yourself.</p>
+          <h2 className={title}>Your file is open. It contains no experiments yet.</h2>
+          <p className="mt-4 max-w-[54ch] text-lg">Each report adds to a longitudinal record: your consistency, your performance, and the conclusions you drew at the time.</p>
           <div className="mt-7 flex flex-wrap gap-2">
             <Link href="/experiments" className="btn btn-dark">Choose an experiment</Link>
             {real.drafts[0] && <Link href={`/reports/${real.drafts[0].id}`} className="btn bg-white/70 hover:bg-white">Resume {real.drafts[0].title}</Link>}
@@ -103,9 +103,9 @@ export function SubjectFile() {
               <ul className="mt-4 border-t border-ink/30">{real.drafts.map((r) => <li key={r.id} className="border-b border-ink/30"><Link href={`/reports/${r.id}`} className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 py-3 text-lg font-semibold hover:bg-white/40"><span>{r.title}</span><span className="font-normal">Opened {showDate(r.values.date)}. Resume</span></Link></li>)}</ul></div>
           )}
           <div className="grid grid-cols-1 gap-x-16 gap-y-16 lg:grid-cols-2">
-            <div><h2 className={title}>Consistency</h2><p className="mt-1 mb-5">Every day you filed an experiment, over six months.</p><Calendar days={days} /></div>
-            <div><h2 className={title}>What you predicted, what happened</h2>
-              <p className="mt-1 mb-5">{s.paired ? `${s.easier} of ${s.paired} were easier than you predicted.` : "Record both numbers in a report to see them here."}</p>
+            <div><h2 className={title}>Consistency</h2><p className="mt-1 mb-5">Each day an experiment was filed, across six months.</p><Calendar days={days} /></div>
+            <div><h2 className={title}>Predicted and actual difficulty</h2>
+              <p className="mt-1 mb-5">{s.paired ? `${s.easier} of ${s.paired} were easier than predicted.` : "Record both numbers in a report to see them here."}</p>
               <Paired rows={filed.slice(-24).map((r) => ({ p: num(r.values.predicted), a: num(r.values.exertion), t: r.title }))} slots={24} className="h-44" label={`Last ${Math.min(24, filed.length)} experiments, predicted against actual difficulty`} /></div>
             <div className="lg:col-span-2">
               <div className="flex flex-wrap items-end justify-between gap-4"><h2 className={title}>Performance over time</h2>
@@ -121,7 +121,7 @@ export function SubjectFile() {
                 <li key={d.id}><span className="flex justify-between font-medium"><span>{d.name}</span><span className="tabular-nums">{d.count}</span></span><span className="mt-1 block h-2.5 bg-ink/12"><span className="block h-full rounded-r-[3px] bg-ink transition-[width] duration-700" style={{ width: `${(d.count / top) * 100}%` }} /></span></li>
               ))}</ul></div>
             <div><h2 className={title}>Recent findings</h2>
-              {facts.length + words.length === 0 ? <p className="mt-3 text-lg">Findings come from your conclusions and from numbers you record more than once.</p> : (<>
+              {facts.length + words.length === 0 ? <p className="mt-3 text-lg">Findings are drawn from your conclusions and from any measurement you record more than once.</p> : (<>
                 {facts.length > 0 && <ul className="mt-5 space-y-2 text-lg">{facts.slice(0, 5).map((f) => <li key={f} className="flex gap-3"><span className="mt-[.75em] h-[3px] w-4 shrink-0 bg-ink" />{f}</li>)}</ul>}
                 {words.map((r) => <blockquote key={r.id} className="mt-5 text-lg"><p className="line-clamp-4 font-semibold break-words">{r.values.learned || r.values.evidence || r.values.revealed}</p><footer className="text-ink/75">{r.title}, {showDate(r.values.date)}</footer></blockquote>)}
               </>)}</div>
@@ -131,8 +131,8 @@ export function SubjectFile() {
 
       {filed.length > 0 && (
         <section data-tone="light" className="plate px-4 py-20 text-ink sm:px-8 sm:py-28">
-          <p className="display pressed max-w-[16ch] text-[clamp(2rem,6.6vw,7.4rem)] leading-[.94]">{filed.length} {filed.length === 1 ? "experiment" : "experiments"}. {filed.length} {filed.length === 1 ? "time" : "times"} you showed up.</p>
-          <p className="mt-8 max-w-[44ch] text-xl font-medium text-white">The evidence is accumulating. It describes what you did and what you can build. It says nothing about your worth, which was never in question.</p>
+          <p className="display pressed max-w-[16ch] text-[clamp(2rem,6.6vw,7.4rem)] leading-[.94]">{filed.length} {filed.length === 1 ? "experiment" : "experiments"}. {filed.length} {filed.length === 1 ? "demonstration" : "demonstrations"}.</p>
+          <p className="mt-8 max-w-[44ch] text-xl font-medium text-white">The evidence is accumulating. It describes what you have done and what you are able to build. It makes no claim about your worth, which was never in question.</p>
         </section>
       )}
 

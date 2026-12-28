@@ -8,8 +8,8 @@ export function Closing() {
       <div className="mt-14 grid gap-10 text-white md:grid-cols-2 md:gap-16">
         <p className="max-w-[20ch] text-[clamp(1.6rem,3vw,2.7rem)] leading-[1.08] font-bold tracking-tight [font-stretch:112%]">You are both the experiment and the evidence.</p>
         <div className="max-w-[34rem] text-lg">
-          <p>We are all data. Every repetition, every uncomfortable moment and every commitment kept adds to the person we are becoming. Want to become disciplined? Collect evidence of discipline.</p>
-          <p className="mt-4">The data measures what you did. It never measures what you are worth.</p>
+          <p>No one becomes disciplined by describing discipline. The quality appears once the behavior has been repeated often enough to be undeniable, first to you and then to anyone who examines the record.</p>
+          <p className="mt-4">The record measures what you do. It makes no judgment about what you are worth, because that was never in question.</p>
           <Link href="/experiments" className="btn btn-light mt-7">Begin an experiment</Link>
         </div>
       </div>

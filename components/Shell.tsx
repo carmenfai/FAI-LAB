@@ -28,7 +28,7 @@ function Cursor() {
     return () => { cancelAnimationFrame(raf); document.documentElement.classList.remove("cursor-on"); removeEventListener("pointermove", move); removeEventListener("pointerover", over); removeEventListener("pointerdown", down); removeEventListener("pointerup", up); };
   }, [on]);
   return on ? (
-    <div ref={ref} aria-hidden className="group pointer-events-none fixed top-0 left-0 z-[60] mix-blend-difference data-[over=field]:opacity-0">
+    <div ref={ref} aria-hidden style={{ transform: "translate(-100px,-100px)" }} className="group pointer-events-none fixed top-0 left-0 z-[60] mix-blend-difference data-[over=field]:opacity-0">
       <span className="absolute -top-[3px] -left-[3px] h-1.5 w-1.5 rounded-full bg-white" />
       <span className="absolute -top-4 -left-4 h-8 w-8 rounded-full border border-white transition-transform duration-300 group-data-[down=1]:scale-75 group-data-[over=yes]:scale-[1.7]" />
     </div>

@@ -15,7 +15,7 @@ export function LogDesk() {
       <div className="grid gap-x-16 gap-y-14 px-4 py-20 sm:px-8 sm:py-32 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:items-center">
         <div>
           <h2 className="head text-[clamp(2.5rem,6.3vw,7rem)]">Log everything</h2>
-          <p className="mt-5 mb-9 max-w-[44ch] text-lg">Workouts, promises kept, measurements, a bad night, a good thought. Write it here, find it in your Subject File, take it with you as a PDF.</p>
+          <p className="mt-5 mb-9 max-w-[44ch] text-lg">Training, commitments, measurements, sleep, a thought worth keeping. Each entry stays in your Subject File, where it can be compared, questioned and exported as a PDF.</p>
           <LogForm id="d" onSaved={() => setN(n + 1)} onChange={setD} />
         </div>
         <div className="[perspective:1400px]" onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setTilt({ x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 }); }} onPointerLeave={() => setTilt({ x: 0, y: 0 })}>

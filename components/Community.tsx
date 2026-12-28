@@ -54,10 +54,10 @@ export function Community() {
         <div>
           <h1 className="head text-[clamp(2.9rem,8.4vw,9.4rem)]">The Lab<br />Rats</h1>
           <p className="mt-6 max-w-[27ch] text-[clamp(1.3rem,2.1vw,2rem)] leading-snug font-semibold">You are not here to watch someone else transform. You are here to participate in your own development.</p>
-          <p className="mt-4 max-w-[46ch] text-lg text-mist">There is no feed. A Lab Rat states what they will test, runs it, and files what happened. Make your card, then prove it to yourself.</p>
+          <p className="mt-4 max-w-[46ch] text-lg text-mist">The Lab Rats are a research collective. Members state what they intend to test, carry it out, and document the result, including the results they did not want. There is no feed to perform for.</p>
           <div className="mt-8 grid max-w-[34rem] gap-4">
             <label>Name on your card<input id="rat-name" value={name} maxLength={18} onChange={(e) => setName(e.target.value)} placeholder={initials || "First name or initials"} className={field} /></label>
-            <label>For seven days I will<input id="rat-pledge" value={pledge} maxLength={60} onChange={(e) => setPledge(e.target.value)} placeholder="train before I check my phone" className={field} /></label>
+            <label>For seven days I will<input id="rat-pledge" value={pledge} maxLength={60} onChange={(e) => setPledge(e.target.value)} placeholder="train before I open my phone" className={field} /></label>
             <div className="flex flex-wrap gap-2"><button onClick={begin} className="btn btn-light">Start the seven days</button><PdfButton busy="Drawing card" done="Card saved" fail="Card failed, try again" make={async () => saveFile("FAI-LAB-lab-rat.png", await drawCard(name.trim() || initials, pledge.trim()))}>Save my card</PdfButton></div>
           </div>
         </div>
@@ -67,15 +67,15 @@ export function Community() {
         </div>
       </header>
       <section data-tone="light" className="bg-paper px-4 py-20 text-ink sm:px-8 sm:py-32">
-        <h2 className="head text-[clamp(2rem,6.4vw,7rem)]">House rules</h2>
-        <ul className="mt-12 border-b border-ink/40">{[["Report honestly", "A missed day is data. Log it."], ["Compare with yourself", "Your baseline is the only one that applies to you."], ["Respect the anomaly", "Rest, injury and hard weeks belong in the record."], ["Leave worth out of it", "We measure behavior. We do not measure people."]].map(([a, b]) => <li key={a} className="grid gap-x-8 gap-y-1 border-t border-ink/40 py-5 md:grid-cols-2 md:items-baseline"><span className="text-[clamp(1.4rem,2.8vw,2.6rem)] leading-tight font-semibold tracking-[-.02em] [font-stretch:110%]">{a}</span><span className="text-lg">{b}</span></li>)}</ul>
+        <h2 className="head text-[clamp(2rem,6.4vw,7rem)]">Terms of participation</h2>
+        <ul className="mt-12 border-b border-ink/40">{[["Report accurately", "A missed day is data. Omitting it corrupts the record."], ["Compare against your baseline", "Other people’s results answer other people’s questions."], ["Document the anomaly", "Rest, injury and difficult weeks are conditions of the experiment. Note them."], ["Keep worth out of it", "We measure behavior and development. Human value is outside the scope of the study."]].map(([a, b]) => <li key={a} className="grid gap-x-8 gap-y-1 border-t border-ink/40 py-5 md:grid-cols-2 md:items-baseline"><span className="text-[clamp(1.4rem,2.8vw,2.6rem)] leading-tight font-semibold tracking-[-.02em] [font-stretch:110%]">{a}</span><span className="text-lg">{b}</span></li>)}</ul>
       </section>
       <section data-tone="light" className="plate px-4 py-20 text-ink sm:px-8 sm:py-32">
         <h2 className="display pressed max-w-[12ch] text-[clamp(2.2rem,7.6vw,8.6rem)] leading-[.93]">Join the next group trial</h2>
         <form onSubmit={join} noValidate className="mt-10 max-w-[34rem] text-white"><label htmlFor="rat-email" className="text-lg font-medium">We will email you when a group experiment opens, and not otherwise.</label>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row"><input id="rat-email" type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setMsg(""); }} placeholder="name@example.com" className="h-[52px] min-w-0 flex-1 rounded-[3px] bg-white/85 px-4 text-ink placeholder:text-ink/55" /><button disabled={busy} className="btn btn-dark">{busy ? "Sending" : "Join the Lab Rats"}</button></div>
           <p role="status" className="mt-3 min-h-6 font-medium">{msg}</p></form>
-        <Link href="/experiments" className="mt-6 inline-block min-h-11 font-semibold text-white"><span className="under pb-0.5">Or start on your own now</span></Link>
+        <Link href="/experiments" className="mt-6 inline-block min-h-11 font-semibold text-white"><span className="under pb-0.5">Or begin independently</span></Link>
       </section>
       <Footer />
     </div>

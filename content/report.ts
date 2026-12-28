@@ -18,10 +18,10 @@ export const sections: Section[] = [
     { key: "date", label: "Date", type: "date" },
     { key: "initials", label: "Subject initials", type: "short" },
   ] },
-  { id: "hypothesis", letter: "B", title: "Hypothesis", note: "Fill this in before you press play.", fields: [
+  { id: "hypothesis", letter: "B", title: "Hypothesis", note: "Complete this before the session. A prediction made afterward is only a memory.", fields: [
     { key: "testing", label: "What are you testing today?", type: "long" },
     { key: "expect", label: "What do you expect to discover about yourself?", type: "long" },
-    { key: "predicted", label: "How hard do you predict it will be?", type: "scale", low: "Easy", high: "Impossible" },
+    { key: "predicted", label: "Predicted difficulty", type: "scale", low: "Easy", high: "Impossible" },
   ] },
   { id: "objective", letter: "C", title: "Objective", fields: [
     { key: "objective", label: "What physical, behavioral or psychological principle are you examining? Put it in your own words.", type: "long" },
@@ -37,15 +37,15 @@ export const sections: Section[] = [
     { key: "strongest", label: "When did you feel strongest?", type: "long" },
     { key: "modified", label: "Did you modify anything?", type: "long" },
   ] },
-  { id: "results", letter: "F", title: "Results and data", note: "Record what applies. Leave the rest blank.", fields: [
+  { id: "results", letter: "F", title: "Results and data", note: "Record what applies and leave the rest blank.", fields: [
     { key: "reps", label: "Repetitions", type: "number" },
     { key: "duration", label: "Duration", type: "number", unit: "min" },
     { key: "load", label: "Resistance or load", type: "number", unit: "lb" },
-    { key: "exertion", label: "How hard was it?", type: "scale", low: "Easy", high: "Impossible" },
+    { key: "exertion", label: "Actual difficulty", type: "scale", low: "Easy", high: "Impossible" },
     { key: "outcome", label: "Consistency", type: "choice", options: ["Completed as planned", "Modified", "Stopped early"] },
     { key: "improvements", label: "What improved since your last trial?", type: "long" },
   ] },
-  { id: "anomalies", letter: "G", title: "Anomalies", note: "Interruptions and setbacks are part of the experiment. Record them without judging them.", fields: [
+  { id: "anomalies", letter: "G", title: "Anomalies", note: "Interruptions and setbacks are part of the experiment. Document them without judgment.", fields: [
     { key: "interrupted", label: "What interrupted the experiment?", type: "long" },
     { key: "unexpected", label: "What unexpected outcomes occurred?", type: "long" },
     { key: "investigate", label: "What would you investigate further?", type: "long" },
@@ -76,13 +76,13 @@ const field = (k: string) => sections.flatMap((s) => s.fields).find((f) => f.key
 
 export const protocolSections: Section[] = [
   pick("subject", "A"),
-  { id: "initial", letter: "B", title: "Initial observations", note: "Day 1. Measure before you train, and write down the first honest number.", fields: [
+  { id: "initial", letter: "B", title: "Initial observations", note: "Day 1. Measure before you train, and record the first number you get.", fields: [
     ...measures.map((m): Field => ({ key: `b_${m.key}`, label: m.label, unit: m.unit, type: "number" })),
     { key: "state", label: "Describe your current state: energy, sleep, mood, anything sore.", type: "long" },
   ] },
   pick("hypothesis", "C", { note: "Establish what you expect before you begin." }),
   { id: "procedure", letter: "D", title: "Experimental procedure", fields: [{ key: "movements", label: "Which experiments will you run, and at what time of day?", type: "long" }, field("intensity")] },
-  { id: "daily", letter: "E", title: "Daily observations", note: "One mark and one line a day. A missed day belongs in the record.", fields: [{ key: "daily", label: "Seven-day log", type: "daily" }] },
+  { id: "daily", letter: "E", title: "Daily observations", note: "One mark and one line a day. Missed days belong in the record.", fields: [{ key: "daily", label: "Seven-day log", type: "daily" }] },
   { id: "measurements", letter: "F", title: "Performance measurements", note: "Day 7. Same order, same conditions.", fields: [
     ...measures.map((m): Field => ({ key: `r_${m.key}`, label: m.label, unit: m.unit, type: "number", base: `b_${m.key}`, lower: m.lower })), field("exertion"),
   ] },

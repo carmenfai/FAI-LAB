@@ -27,7 +27,7 @@ class Fallback extends Component<{ children: ReactNode; onFail: () => void }, { 
 export function Story() {
   const root = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [, setReady] = useState(false);
   const [active, setActive] = useState(true);
   const [predicted, setPredicted] = useState(8);
   const [actual, setActual] = useState(5);
@@ -48,7 +48,7 @@ export function Story() {
     mm.add({ wide: "(min-width: 900px)", narrow: "(max-width: 899px)" }, (ctx) => {
       const wide = !!ctx.conditions?.wide;
       const P = Math.PI;
-      Object.assign(stage, { yaw: P * 0.86, spin: 1, roll: 0, x: wide ? -0.4 : 0, y: wide ? -2.55 : -1.75, z: 0, camZ: wide ? 15 : 19.5, light: 0, letters: 1, xray: 1, sway: 0, evidence: 0 });
+      Object.assign(stage, { yaw: P * 0.86, spin: 1, roll: 0, x: wide ? -0.4 : 0, y: wide ? -2.55 : -1.75, z: 0, camZ: wide ? 15 : 19.5, light: 0, letters: 0, xray: 1, sway: 0, evidence: 0 });
 
       // Each chapter scrubs the shared stage from the previous pose to its own.
       const pose = (el: string, to: Partial<typeof stage>, start = "top bottom", end = "top 15%") =>
@@ -110,13 +110,13 @@ export function Story() {
         {/* Opening */}
         <section data-tone="light" className="relative flex h-svh flex-col justify-end px-4 pb-7 sm:px-8 sm:pb-10">
           <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[56%] bg-[linear-gradient(0deg,#010101_38%,rgba(1,1,1,.8)_62%,transparent)] md:hidden" />
-          <h2 className={ready ? "sr-only" : "display steel absolute inset-x-4 top-[24%] text-center text-[19vw] sm:inset-x-8 sm:text-[17vw]"}>FAI LAB</h2>
+          <h2 className="display steel pointer-events-none absolute inset-x-4 top-[13%] text-[clamp(3.6rem,13.6vw,15rem)] sm:inset-x-8">We are<br />all data</h2>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <p className="max-w-[11ch] text-[clamp(2rem,4vw,3.6rem)] leading-[1.02] font-bold tracking-tight [font-stretch:112%]">Build the evidence.</p>
-            <div className="max-w-[23rem]">
-              <p className="text-synapse/90">Identity is not declared. It is demonstrated. FAI LAB is where you test, record and study the person you are becoming.</p>
+            <div className="max-w-[27rem]">
+              <p className="text-synapse/90">Every repetition, decision and kept commitment leaves a trace. Collected over time, those traces describe a person more accurately than any statement of intent. FAI LAB is where you collect them.</p>
               <div className="mt-5 flex flex-wrap gap-3">
-                <Link href="/experiments" className="btn btn-light">Enter the archive</Link>
+                <Link href="/experiments" className="btn btn-light">Browse the experiments</Link>
                 <Link href="/#method" className="btn btn-line">Run a test</Link>
               </div>
             </div>
@@ -126,16 +126,16 @@ export function Story() {
         {/* The method, as one small experiment the visitor runs */}
         <div id="method" className="scroll-mt-0">
           <Step id="step-predict" word="Predict">
-            <p>Doubt is a prediction, so write it down as one. Think about rolling your spine down one bone at a time, then set a number.</p>
-            <div className="mt-6"><Scale id="predict" label="How hard will it be?" value={predicted} onChange={(n) => { setPredicted(n); setSaved(null); }} /></div>
+            <p>Self-doubt is a forecast, issued before any data exists. Treat it as one. You are about to roll your spine down, one vertebra at a time. Estimate the difficulty, then test the estimate.</p>
+            <div className="mt-6"><Scale id="predict" label="Predicted difficulty" value={predicted} onChange={(n) => { setPredicted(n); setSaved(null); }} /></div>
           </Step>
           <Step id="step-move" word="Move" tall>
-            <p>Stand up and follow the spine as you scroll. Your head goes first, then each vertebra waits for the one above it. There are twenty-four.</p>
-            <p className="mt-4">The body is the laboratory. Movement is the method.</p>
+            <p>Stand, and follow the spine as you scroll. The head leads, and each of twenty-four vertebrae waits for the one above it.</p>
+            <p className="mt-4">If a section moves as a single block, you have your first finding.</p>
           </Step>
           <Step id="step-record" word="Record">
-            <p>Write down what happened while your body still remembers. A number and one honest line will do.</p>
-            <div className="mt-6"><Scale id="actual" label="How hard was it?" value={actual} onChange={(n) => { setActual(n); setSaved(null); }} /></div>
+            <p>Document the result before memory revises it. One number and one accurate sentence are sufficient.</p>
+            <div className="mt-6"><Scale id="actual" label="Actual difficulty" value={actual} onChange={(n) => { setActual(n); setSaved(null); }} /></div>
           </Step>
           <Step id="step-compare" word="Analyze">
             <div className="flex items-end gap-5 font-black tabular-nums [font-stretch:125%]">
@@ -144,17 +144,17 @@ export function Story() {
               <motion.span key={actual} initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="text-7xl leading-[.8]">{actual}</motion.span>
             </div>
             <p className="mt-6" aria-live="polite">
-              {gap > 0 ? `You overestimated it by ${gap} ${gap === 1 ? "point" : "points"}. That gap is what doubt added.`
-                : gap === 0 ? "You called it exactly. You know your body better than you think."
-                : `It was ${-gap} ${gap === -1 ? "point" : "points"} harder than you expected, and you did it anyway.`}
+              {gap > 0 ? `You overestimated the difficulty by ${gap} ${gap === 1 ? "point" : "points"}. That margin is the measurable size of your doubt.`
+                : gap === 0 ? "Prediction and result agree. Your estimate of yourself was accurate, and it has now been verified."
+                : `The trial was ${-gap} ${gap === -1 ? "point" : "points"} harder than you forecast, and you completed it. Record that as evidence of capacity.`}
             </p>
-            <p className="mt-4">One repetition is one data point. It says more than any promise about it.</p>
+            <p className="mt-4">A single trial establishes very little. A series of them establishes a pattern.</p>
           </Step>
           <Step id="step-apply" word="Apply">
             <label htmlFor="apply">{roll.application}</label>
-            <textarea id="apply" rows={2} value={apply} onChange={(e) => { setApply(e.target.value); setSaved(null); }} placeholder="One place to try it" className="mt-3 w-full rounded-[3px] bg-synapse/12 p-3 placeholder:text-synapse/55" />
+            <textarea id="apply" rows={2} value={apply} onChange={(e) => { setApply(e.target.value); setSaved(null); }} placeholder="One specific situation" className="mt-3 w-full rounded-[3px] bg-synapse/12 p-3 placeholder:text-synapse/55" />
             {saved ? (
-              <p className="mt-4" role="status">Filed as your first piece of evidence. <Link href={`/reports/${saved}`} className="font-semibold underline underline-offset-4">Open the report</Link></p>
+              <p className="mt-4" role="status">Filed. This result is now part of your record. <Link href={`/reports/${saved}`} className="font-semibold underline underline-offset-4">Open the report</Link></p>
             ) : (
               <button onClick={save} className="btn btn-light mt-4">File this experiment</button>
             )}

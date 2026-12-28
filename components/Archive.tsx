@@ -54,9 +54,9 @@ export function Archive({ id, page }: { id?: string; page?: boolean }) {
     )}
     <section id={id} data-solid className={`relative z-10 min-h-svh bg-[#010101] pb-28 ${page ? "pt-24 sm:pt-28" : "pt-20 sm:pt-28"}`}>
       <div className="px-4 sm:px-8">
-        <H className="head -ml-[.05em] pb-[.06em] text-[clamp(2.5rem,10.2vw,12rem)]">The full list</H>
+        <H className="head -ml-[.05em] pb-[.06em] text-[clamp(2.5rem,10.2vw,12rem)]">The archive</H>
         <div className="mt-7 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-end">
-          <p className="max-w-[44ch] text-lg text-synapse/85">Every experiment pairs one movement with one human quality. Watch the film, run the test, then file the report.</p>
+          <p className="max-w-[44ch] text-lg text-synapse/85">Each experiment uses one movement to examine one human quality. Study the film, conduct the trial, then file your findings.</p>
           <label className="block"><span className="sr-only">Search experiments</span>
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search experiments" className="h-12 w-full rounded-[3px] bg-signal px-4 placeholder:text-mist focus:bg-[#1e323b]" /></label>
         </div>

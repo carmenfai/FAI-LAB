@@ -7,9 +7,9 @@ import { Link } from "@/lib/nav";
 
 const KitScene = lazy(() => import("./scene/KitScene"));
 const kit = [
-  { id: "film", name: "The film", line: "One movement, taught as a test. Each film isolates a single principle so you know what you are looking for.", points: ["Searchable by department and principle", "Equipment and preparation listed first", "Linked to related experiments"] },
-  { id: "report", name: "The report", line: "A ten-part laboratory report for what happened in your body and what it says about the rest of your life.", points: ["Fill it in on any screen; it saves as you type", "Stop and pick it up later", "Print a blank copy or download your own"] },
-  { id: "file", name: "The Subject File", line: "Every report you file joins one personal archive, so six months from now you can read back what you did.", points: ["Trends in repetitions, duration and load", "Your findings, in your words", "The whole archive as one PDF"] },
+  { id: "film", name: "The film", line: "One movement, taught as a test. Each film isolates a single principle, so your attention has somewhere specific to go.", points: ["Searchable by division and principle", "Equipment and preparation listed first", "Linked to related experiments"] },
+  { id: "report", name: "The report", line: "Ten sections, from hypothesis to next trial. The structure is scientific. The subject is you.", points: ["Completed on any screen, saved as you write", "Resume an open report at any time", "Print a blank copy or download your own"] },
+  { id: "file", name: "The Subject File", line: "Every report joins one archive. In six months you will be able to cite what changed, and when.", points: ["Trends in repetitions, duration and load", "Your conclusions, as you wrote them at the time", "The whole archive as one PDF"] },
 ] as const;
 
 export function Kit() {

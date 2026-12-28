@@ -63,6 +63,8 @@ button { cursor: pointer; }
   .film .print { opacity: 0; }
   .film:hover .print, .film:focus-visible .print { opacity: 1; }
   .grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("/textures/grain.jpg"); background-size: 300px; mix-blend-mode: overlay; opacity: .28; }
+  /* While the opening film runs, the site's own controls stay out of frame */
+  .bar, .log-key { transition: opacity .9s; } .film-on .bar, .film-on .log-key { opacity: 0; pointer-events: none; visibility: hidden; }
   .noscroll { overflow: hidden; }
   /* Study rooms: ink on light, like a film held up to a window */
   .neg { --color-white: #06161d; --color-synapse: #10262e; --color-mist: #4a656e; --color-black: #ffffff; --color-slate: #7f9aa3; }

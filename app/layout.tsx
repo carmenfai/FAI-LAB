@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(host),
   title: "FAI LAB | The Human Experiment",
   description:
-    "A human-performance laboratory. Run the experiment, file the report and study the person you are becoming.",
+    "A laboratory for human performance. Conduct the experiment, document the result, and study the person you are becoming.",
   openGraph: { title: "FAI LAB", description: "The Human Experiment. Build the evidence.", type: "website" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#010101" };
